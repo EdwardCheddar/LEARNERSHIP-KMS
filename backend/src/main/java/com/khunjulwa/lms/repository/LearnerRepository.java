@@ -101,12 +101,18 @@ public class LearnerRepository {
                 id
         );
         if (updated > 0 && "Approved".equals(status)) {
-            jdbcTemplate.update("""
-                    insert into public.approved_learners (learner_id, approved_by)
-                    values (?, ?)
-                    on conflict (learner_id) do update
-                    set approved_at = now(), approved_by = coalesce(excluded.approved_by, approved_learners.approved_by)
-                    """, id, approvedBy);
+            int approvedUpdated = jdbcTemplate.update("""
+                    update public.approved_learners
+                    set approved_at = now(),
+                        approved_by = coalesce(?, approved_by)
+                    where learner_id = ?
+                    """, approvedBy, id);
+            if (approvedUpdated == 0) {
+                jdbcTemplate.update("""
+                        insert into public.approved_learners (learner_id, approved_by)
+                        values (?, ?)
+                        """, id, approvedBy);
+            }
         } else if (updated > 0) {
             jdbcTemplate.update(
                     "delete from public.approved_learners where learner_id = ?",
