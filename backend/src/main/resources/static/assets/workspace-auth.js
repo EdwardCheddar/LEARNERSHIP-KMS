@@ -1,6 +1,8 @@
 (() => {
   const protectedPages = new Set([
     "pages/learner.html",
+    "pages/learner-tasks.html",
+    "pages/learner-registration.html",
     "pages/facilitator.html",
     "pages/facilitator-attendance.html",
     "pages/facilitator-support.html",
@@ -8,6 +10,8 @@
     "pages/facilitator-course-materials.html",
     "pages/facilitator-onboarding.html",
     "pages/training-coordinator-progress.html",
+    "pages/training-coordinator-cohorts.html",
+    "pages/training-coordinator-create-cohort.html",
     "pages/moderator.html",
     "pages/assessor.html",
     "pages/training-coordinator.html",
@@ -15,6 +19,8 @@
   ]);
   const workspaceNames = {
     "pages/learner.html": "Learner",
+    "pages/learner-tasks.html": "Learner",
+    "pages/learner-registration.html": "Learner",
     "pages/facilitator.html": "Facilitator",
     "pages/facilitator-attendance.html": "Facilitator",
     "pages/facilitator-support.html": "Facilitator",
@@ -24,16 +30,21 @@
     "pages/moderator.html": "Moderator",
     "pages/assessor.html": "Assessor",
     "pages/training-coordinator.html": "Training Coordinator",
+    "pages/training-coordinator-cohorts.html": "Training Coordinator",
+    "pages/training-coordinator-create-cohort.html": "Training Coordinator",
     "pages/learner-directory.html": "Learner Directory",
   };
   const pageRoles = {
     "pages/learner-tasks.html": "pages/learner.html",
+    "pages/learner-registration.html": "pages/learner.html",
     "pages/facilitator-attendance.html": "pages/facilitator.html",
     "pages/facilitator-support.html": "pages/facilitator.html",
     "pages/facilitator-submissions.html": "pages/facilitator.html",
     "pages/facilitator-course-materials.html": "pages/facilitator.html",
     "pages/facilitator-onboarding.html": "pages/training-coordinator.html",
     "pages/training-coordinator-progress.html": "pages/training-coordinator.html",
+    "pages/training-coordinator-cohorts.html": "pages/training-coordinator.html",
+    "pages/training-coordinator-create-cohort.html": "pages/training-coordinator.html",
     "pages/learner-directory.html": "pages/training-coordinator.html",
   };
   const databaseRoles = {
@@ -45,11 +56,21 @@
   };
   const backendOrigin = window.location.origin;
   const nativeFetch = window.fetch.bind(window);
+  const internalNavigationKey = "kmsInternalWorkspaceNavigation";
   let supabaseClient;
 
   function pageKey(pathname) {
     const marker = pathname.toLowerCase().lastIndexOf("/pages/");
     return marker === -1 ? "" : pathname.slice(marker + 1).toLowerCase();
+  }
+
+  function workspaceGroup(page) {
+    return pageRoles[page] ?? page;
+  }
+
+  async function signOutLocally() {
+    if (!supabaseClient) return;
+    await supabaseClient.auth.signOut({ scope: "local" });
   }
 
   function loadScript(source) {
@@ -130,15 +151,11 @@
     return data.role;
   }
 
-  function workspaceForPage(page) {
-    return pageRoles[page] ?? page;
-  }
-
   async function requireWorkspaceRole(page) {
     if (!protectedPages.has(page) && !pageRoles[page]) return;
 
     const role = await getProfileRole();
-    const requiredRole = databaseRoles[workspaceForPage(page)];
+    const requiredRole = databaseRoles[workspaceGroup(page)];
     if (!role || role !== requiredRole) {
       window.location.replace("../index.html");
     }
@@ -204,7 +221,7 @@
       try {
         await supabaseReady;
         const role = await getProfileRole();
-        if (role && role === databaseRoles[workspaceForPage(workspace)]) {
+        if (role && role === databaseRoles[workspaceGroup(workspace)]) {
           if (link instanceof HTMLAnchorElement) {
             window.location.assign(link.href);
           } else {
@@ -244,7 +261,7 @@
       if (signInError) throw signInError;
 
       const role = await getProfileRole();
-      const workspaceRole = pageRoles[pendingWorkspace] ?? pendingWorkspace;
+      const workspaceRole = workspaceGroup(pendingWorkspace);
       if (!role || role !== databaseRoles[workspaceRole]) {
         await supabaseClient.auth.signOut();
         throw new Error("This account does not have access to the selected workspace.");
@@ -255,5 +272,43 @@
         ? signInError.message
         : "Could not sign in to this workspace.";
     }
+  });
+
+  document.addEventListener("click", async (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!link || link.target === "_blank") return;
+
+    const targetUrl = new URL(link.href, window.location.href);
+    if (targetUrl.origin !== window.location.origin) {
+      event.preventDefault();
+      await signOutLocally();
+      window.location.assign(targetUrl);
+      return;
+    }
+
+    const currentPage = pageKey(window.location.pathname);
+    const targetPage = pageKey(targetUrl.pathname);
+    if (!protectedPages.has(currentPage) || workspaceGroup(currentPage) === workspaceGroup(targetPage)) {
+      if (protectedPages.has(currentPage) && workspaceGroup(currentPage) === workspaceGroup(targetPage)) {
+        sessionStorage.setItem(internalNavigationKey, "true");
+      }
+      return;
+    }
+
+    event.preventDefault();
+    await signOutLocally();
+    window.location.assign(targetUrl);
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (sessionStorage.getItem(internalNavigationKey) === "true") {
+      sessionStorage.removeItem(internalNavigationKey);
+      return;
+    }
+    void signOutLocally();
   });
 })();
