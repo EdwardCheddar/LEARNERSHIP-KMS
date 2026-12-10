@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Facilitator Onboarding</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <a class="back" href="training-coordinator.html">← Training Coordinator</a>
+      </header>
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Facilitator setup</div>
+          <h1>Onboard a facilitator</h1>
+          <p>Add their contact details and assign one or more courses.</p>
+        </div>
+      </section>
+      <section class="content-panel">
+        <form id="facilitatorForm" class="form-grid">
+          <div class="field">
+            <label for="facilitatorName">Full name</label>
+            <input id="facilitatorName" name="fullName" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="facilitatorEmail">Email address</label>
+            <input id="facilitatorEmail" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field full">
+            <label for="facilitatorPassword">Temporary password</label>
+            <input
+              id="facilitatorPassword"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="128"
+              required
+            />
+            <small>Facilitators will use this email and password to sign in.</small>
+          </div>
+          <fieldset class="field full course-assignment">
+            <legend>Assigned courses</legend>
+            <label><input type="checkbox" name="assignedCourses" value="Software Development" /> Software Development</label>
+            <label><input type="checkbox" name="assignedCourses" value="Business Administration" /> Business Administration</label>
+            <label><input type="checkbox" name="assignedCourses" value="Project Management" /> Project Management</label>
+            <label><input type="checkbox" name="assignedCourses" value="Data Analytics" /> Data Analytics</label>
+          </fieldset>
+          <div class="field full">
+            <button class="button" type="submit">Add facilitator</button>
+            <div class="error" id="facilitatorFormError" role="alert"></div>
+            <div class="success" id="facilitatorFormSuccess" role="status"></div>
+          </div>
+        </form>
+      </section>
+      <section class="content-panel facilitator-roster">
+        <h2>Onboarded facilitators</h2>
+        <div id="facilitatorList" class="facilitator-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <script src="../assets/facilitator-onboarding.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-25",
+            "path": "C:\\Users\\admin\\.jdk\\jdk-25.0.2",
+            "default": true
+        }
+    ],
+    "java.jdt.ls.java.home": "C:\\Users\\admin\\.jdk\\jdk-25.0.2",
+    "java.configuration.updateBuildConfiguration": "interactive"
+}
