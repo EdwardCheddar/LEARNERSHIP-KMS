@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Learner Support Plans</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+    <script src="../assets/facilitator-support.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <nav class="learner-task-nav" aria-label="Facilitator navigation">
+          <a class="back" href="facilitator.html">← Facilitator workspace</a>
+          <a class="back" href="../index.html">All workspaces</a>
+        </nav>
+      </header>
+
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Facilitator workspace</div>
+          <h1>Learner support</h1>
+          <p>Review learner requests and record a support plan and follow-up.</p>
+        </div>
+        <div class="pill" id="supportSummary">Loading</div>
+      </section>
+
+      <section class="content-panel">
+        <div class="attendance-course-filter">
+          <label for="supportCourse">Course</label>
+          <select id="supportCourse" disabled>
+            <option value="">Loading assigned courses…</option>
+          </select>
+        </div>
+        <p class="form-error" id="supportError" role="alert"></p>
+        <div id="supportQueue" aria-live="polite"></div>
+      </section>
+    </main>
+  </body>
+</html>

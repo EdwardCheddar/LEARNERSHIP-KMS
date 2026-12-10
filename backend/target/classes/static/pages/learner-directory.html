@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Learner Directory</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <a class="back" href="../index.html">← All workspaces</a>
+      </header>
+
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">System admin</div>
+          <h1>Learner directory</h1>
+          <p>Manage learner records, registrations and status updates.</p>
+        </div>
+      </section>
+
+      <section class="approval-summary">
+        <div class="summary-card pending-card">
+          <span>Pending</span>
+          <strong id="pendingCount">0</strong>
+        </div>
+        <div class="summary-card approved-card">
+          <span>Approved</span>
+          <strong id="approvedCount">0</strong>
+        </div>
+        <div class="summary-card declined-card">
+          <span>Declined</span>
+          <strong id="declinedCount">0</strong>
+        </div>
+      </section>
+
+      <section class="add-learner-tools">
+        <button
+          id="addLearnerButton"
+          class="button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="learnerForm"
+        >
+          + Add learner
+        </button>
+        <div id="learnerFormPanel" class="content-panel" hidden>
+          <h2>Add a learner</h2>
+          <form id="learnerForm" class="form-grid admin-learner-form">
+            <div class="field">
+              <label for="fullName">Full name</label>
+              <input id="fullName" name="fullName" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required />
+            </div>
+            <div class="field">
+              <label for="idNumber">ID number</label>
+              <input id="idNumber" name="idNumber" required />
+            </div>
+            <div class="field">
+              <label for="phoneNumber">Phone number</label>
+              <input id="phoneNumber" name="phoneNumber" required />
+            </div>
+            <div class="field">
+              <label for="dateOfBirth">Date of birth</label>
+              <input id="dateOfBirth" name="dateOfBirth" type="date" required />
+            </div>
+            <div class="field">
+              <label for="highestQualification">Qualification</label>
+              <input
+                id="highestQualification"
+                name="highestQualification"
+                required
+              />
+            </div>
+            <div class="field full">
+              <label for="address">Residential address</label>
+              <input id="address" name="address" required />
+            </div>
+            <div class="field">
+              <label for="city">City</label>
+              <input id="city" name="city" maxlength="100" required />
+            </div>
+            <div class="field">
+              <label for="employmentStatus">Employment status</label>
+              <select id="employmentStatus" name="employmentStatus" required>
+                <option value="">Select status</option>
+                <option>Unemployed</option>
+                <option>Employed</option>
+                <option>Self-employed</option>
+                <option>Student</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="employerName">Employer / host company</label>
+              <input id="employerName" name="employerName" />
+            </div>
+            <div class="field">
+              <label for="learnershipProgram">Learnership program</label>
+              <select
+                id="learnershipProgram"
+                name="learnershipProgram"
+                required
+              >
+                <option value="">Select program</option>
+                <option>Software Development</option>
+                <option>Business Administration</option>
+                <option>Project Management</option>
+                <option>Data Analytics</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="emergencyContactName">Emergency contact name</label>
+              <input id="emergencyContactName" name="emergencyContactName" />
+            </div>
+            <div class="field">
+              <label for="emergencyContactPhone">Emergency contact phone</label>
+              <input id="emergencyContactPhone" name="emergencyContactPhone" />
+            </div>
+
+            <div class="field full">
+              <button class="button" type="submit">Register learner</button>
+              <div class="error" id="formError" role="alert"></div>
+              <div class="success" id="formSuccess" role="status"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="content-panel review-board" style="margin-top: 26px">
+        <div class="dashboard-head" style="margin-bottom: 14px">
+          <div>
+            <div class="eyebrow">Approval queue</div>
+            <h2 style="margin: 0">Application review board</h2>
+          </div>
+          <div class="pill pill-soft" id="learnerCount">0</div>
+        </div>
+
+        <div class="queue-search">
+          <label for="learnerSearch">Search by learner name</label>
+          <input
+            id="learnerSearch"
+            type="search"
+            placeholder="Type a learner name"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="queue-program-filter">
+          <label for="programFilter">Filter by program</label>
+          <select id="programFilter">
+            <option value="all">All programs</option>
+            <option>Software Development</option>
+            <option>Business Administration</option>
+            <option>Project Management</option>
+            <option>Data Analytics</option>
+          </select>
+        </div>
+
+        <div class="queue-filters" aria-label="Learner status filter">
+          <button class="filter-button active" type="button" data-filter="all">
+            All applications
+          </button>
+          <button class="filter-button" type="button" data-filter="pending">
+            Pending review
+          </button>
+          <button class="filter-button" type="button" data-filter="approved">
+            Successful learners
+          </button>
+          <button class="filter-button" type="button" data-filter="declined">
+            Declined
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Program</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="learnerRows"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          No learners found yet. Add the first learner above.
+        </div>
+      </section>
+
+      <section
+        id="learnerDetailsPanel"
+        class="content-panel detail-panel"
+        hidden
+      >
+        <div class="dashboard-head" style="margin-bottom: 14px">
+          <div>
+            <div class="eyebrow">Application details</div>
+            <h2 style="margin: 0">Selected learner</h2>
+          </div>
+        </div>
+
+        <div id="learnerDetails" class="learner-details empty-state">
+          Select a learner from the queue to view their full application.
+        </div>
+      </section>
+    </main>
+
+    <script src="../assets/app.js"></script>
+  </body>
+</html>

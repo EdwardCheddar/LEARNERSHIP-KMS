@@ -3,8 +3,49 @@ const registrationForm = document.getElementById("registrationForm");
 const formError = document.getElementById("formError");
 const formSuccess = document.getElementById("formSuccess");
 
+function loadScript(source) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`Could not load ${source}.`));
+    document.head.append(script);
+  });
+}
+
+async function initializeSupabase() {
+  await loadScript("../assets/supabase-config.js");
+  await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+
+  const config = window.KMS_SUPABASE_CONFIG;
+  if (!config?.url || !config?.publishableKey || !window.supabase?.createClient) {
+    throw new Error("Supabase is not configured for learner registration.");
+  }
+
+  window.kmsSupabase = window.supabase.createClient(config.url, config.publishableKey, {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+  });
+}
+
+const supabaseReady = initializeSupabase();
+
+async function authenticatedFetch(input, init = {}) {
+  await supabaseReady;
+  const { data, error } = await window.kmsSupabase.auth.getSession();
+  if (error) throw error;
+  if (!data.session) throw new Error("Sign in again to submit your application.");
+
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${data.session.access_token}`);
+  return fetch(input, { ...init, headers });
+}
+
 async function authenticateApplicant(email, password, fullName) {
-  await window.kmsSupabaseReady;
+  await supabaseReady;
 
   const { data: signInData, error: signInError } = await window.kmsSupabase.auth.signInWithPassword({
     email,
@@ -62,7 +103,7 @@ registrationForm.addEventListener("submit", async event => {
       String(formData.get("accountPassword") || ""),
       String(payload.fullName || "").trim()
     );
-    const response = await window.kmsAuthenticatedFetch(API_URL, {
+    const response = await authenticatedFetch(API_URL, {
       method: "POST",
       body: application
     });

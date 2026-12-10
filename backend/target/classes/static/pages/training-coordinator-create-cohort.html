@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Create Cohort</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <a class="back" href="training-coordinator-cohorts.html">← Manage cohorts</a>
+      </header>
+
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Training Coordinator workspace</div>
+          <h1>Make a cohort</h1>
+          <p>Name the cohort, filter approved learners by city, then select its roster.</p>
+        </div>
+      </section>
+
+      <section class="content-panel">
+        <form id="createCohortForm">
+          <div class="cohort-create-fields">
+            <div class="field">
+              <label for="cohortName">Cohort name</label>
+              <input id="cohortName" name="name" maxlength="120" required />
+            </div>
+            <div class="field">
+              <label for="cityFilter">Filter by city</label>
+              <select id="cityFilter">
+                <option value="all">All cities</option>
+              </select>
+            </div>
+          </div>
+          <p id="selectedLearnerCount" class="cohort-selection-count" aria-live="polite">0 learners selected</p>
+          <p id="createCohortError" class="form-error" role="alert" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Select</th><th>Learner</th><th>City</th><th>Program</th><th>Enrolment</th></tr>
+              </thead>
+              <tbody id="cohortCandidateRows">
+                <tr><td colspan="5">Loading approved learners…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cohort-form-actions">
+            <button class="button" type="submit">Create cohort</button>
+            <a class="back" href="training-coordinator-cohorts.html">Cancel</a>
+          </div>
+        </form>
+      </section>
+    </main>
+    <script src="../assets/training-coordinator-create-cohort.js"></script>
+  </body>
+</html>

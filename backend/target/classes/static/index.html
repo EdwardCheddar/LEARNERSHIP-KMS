@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Workspaces</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <div class="eyebrow">Role-based workspace</div>
+      </header>
+      <section class="hero">
+        <div class="eyebrow">Learnership Management System</div>
+        <h1>Build skills that move people forward.</h1>
+        <p class="intro">
+          KMS connects practical learning, workplace experience and trusted
+          assessment in one coordinated learnership journey.
+        </p>
+      </section>
+      <section class="benefits" aria-label="Learnership benefits">
+        <article class="benefit">
+          <img
+            src="assets/images/workplace-learning.jpg"
+            alt="Learners working together around a table"
+            loading="lazy"
+          />
+          <h2>Earn while learning</h2>
+          <p>
+            Develop real workplace skills through structured training and
+            supported experience.
+          </p>
+        </article>
+        <article class="benefit">
+          <img
+            src="assets/images/learning-evidence.jpg"
+            alt="A learner writing notes while studying"
+            loading="lazy"
+          />
+          <h2>Prove your progress</h2>
+          <p>
+            Keep activities, evidence and feedback together so every achievement
+            is visible.
+          </p>
+        </article>
+        <article class="benefit">
+          <img
+            src="assets/images/learning-guidance.jpg"
+            alt="A facilitator guiding a learner through work on a laptop"
+            loading="lazy"
+          />
+          <h2>Grow with guidance</h2>
+          <p>
+            Stay connected to facilitators, assessors and coordinators
+            throughout your journey.
+          </p>
+        </article>
+      </section>
+      <div class="eyebrow">Choose your workspace</div>
+      <section class="role-grid" aria-label="User workspaces">
+        <article class="role-card">
+          <h2>Learner</h2>
+          <p>Track activities, evidence and next milestones.</p>
+          <div class="learner-card-actions">
+            <button
+              class="role-card-action"
+              type="button"
+              data-workspace="pages/learner.html"
+            >
+              Sign in
+            </button>
+            <a class="role-card-register" href="pages/learner-registration.html">
+              Register learner
+            </a>
+          </div>
+        </article>
+        <a class="role-card" href="pages/facilitator.html"
+          ><h2>Facilitator</h2>
+          <p>Support learners, sessions and daily progress.</p>
+          <span class="role-card-action">Sign in to workspace</span></a
+        >
+        <a class="role-card" href="pages/moderator.html"
+          ><h2>Moderator</h2>
+          <p>Review assessment quality and flagged decisions.</p>
+          <span class="role-card-action">Sign in to workspace</span></a
+        >
+        <a class="role-card" href="pages/assessor.html"
+          ><h2>Assessor</h2>
+          <p>Assess evidence and guide learner outcomes.</p>
+          <span class="role-card-action">Sign in to workspace</span></a
+        >
+        <a class="role-card" href="pages/training-coordinator.html"
+          ><h2>Training Coordinator</h2>
+          <p>Coordinate programs, cohorts and providers.</p>
+          <span class="role-card-action">Sign in to workspace</span></a
+        >
+      </section>
+    </main>
+    <div class="signin-modal workspace-signin" id="workspaceSignInModal" aria-hidden="true">
+      <div
+        class="signin-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="workspaceSignInTitle"
+        aria-describedby="workspaceSignInNote"
+      >
+        <button
+          type="button"
+          class="close-modal"
+          id="closeWorkspaceSignIn"
+          aria-label="Close sign in"
+        >
+          ×
+        </button>
+        <div class="eyebrow">KMS workspace access</div>
+        <h2 id="workspaceSignInTitle">Sign in</h2>
+        <p class="workspace-signin-note" id="workspaceSignInNote">
+          Demo access only. Enter any valid email and a non-empty password to continue.
+          Credentials are not verified.
+        </p>
+        <form id="workspaceSignInForm">
+          <label>
+            Email address
+            <input
+              type="email"
+              id="workspaceEmail"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="username"
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              id="workspacePassword"
+              name="password"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+          <button type="submit" class="button">Continue to workspace</button>
+          <p class="form-error" id="workspaceSignInError" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+    <script src="assets/workspace-auth.js"></script>
+  </body>
+</html>

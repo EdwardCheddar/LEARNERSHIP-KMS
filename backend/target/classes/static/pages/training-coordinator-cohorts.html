@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Manage Cohorts</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <a class="back" href="training-coordinator.html">← Training Coordinator</a>
+      </header>
+
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Training Coordinator workspace</div>
+          <h1>Manage cohorts and enrolments</h1>
+          <p>Review approved learners and keep cohort rosters accurate.</p>
+        </div>
+      </section>
+
+      <section class="content-panel">
+        <div class="cohort-page-actions">
+          <div>
+            <h2>Approved learners</h2>
+            <p>Approved learners are eligible to be enrolled in a cohort.</p>
+          </div>
+          <a class="button" href="training-coordinator-create-cohort.html">Make a cohort</a>
+        </div>
+        <p id="cohortListError" class="form-error" role="alert" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Learner</th>
+                <th>City</th>
+                <th>Program</th>
+                <th>Enrolment status</th>
+                <th>Cohort</th>
+              </tr>
+            </thead>
+            <tbody id="approvedLearnerRows">
+              <tr><td colspan="5">Loading approved learners…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="content-panel cohort-list-panel">
+        <h2>Existing cohorts</h2>
+        <p id="cohortListEmpty" class="empty" hidden>No cohorts have been created yet.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Cohort</th><th>Enrolled learners</th><th>Created</th></tr>
+            </thead>
+            <tbody id="cohortRows">
+              <tr><td colspan="3">Loading cohorts…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="../assets/training-coordinator-cohorts.js"></script>
+  </body>
+</html>
