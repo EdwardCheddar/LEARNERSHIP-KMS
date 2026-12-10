@@ -2,8 +2,7 @@ services:
   - type: web
     name: learnership-kms-api
     runtime: docker
-    rootDir: backend
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: backend/Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
