@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Facilitator Attendance</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+    <script src="../assets/facilitator-attendance.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <nav class="learner-task-nav" aria-label="Facilitator navigation">
+          <a class="back" href="facilitator.html">← Facilitator workspace</a>
+          <a class="back" href="../index.html">All workspaces</a>
+        </nav>
+      </header>
+
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Facilitator workspace</div>
+          <h1>Daily attendance</h1>
+          <p>Record who is present and who is absent for today.</p>
+        </div>
+      </section>
+
+      <section class="content-panel">
+        <div class="dashboard-head" style="margin-bottom:16px;">
+          <div>
+            <div class="eyebrow">Attendance register</div>
+            <h2 style="margin:0;">Today’s learners</h2>
+          </div>
+          <div class="pill" id="attendanceSummary">0 / 0</div>
+        </div>
+
+        <div class="attendance-course-filter">
+          <label for="attendanceCourse">Course</label>
+          <select id="attendanceCourse" disabled>
+            <option value="">Loading assigned courses…</option>
+          </select>
+        </div>
+
+        <div id="attendanceError" class="form-error" role="alert"></div>
+        <div id="attendanceList" aria-live="polite"></div>
+      </section>
+    </main>
+  </body>
+</html>

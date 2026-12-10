@@ -1,0 +1,259 @@
+(() => {
+  const protectedPages = new Set([
+    "pages/learner.html",
+    "pages/facilitator.html",
+    "pages/facilitator-attendance.html",
+    "pages/facilitator-support.html",
+    "pages/facilitator-submissions.html",
+    "pages/facilitator-course-materials.html",
+    "pages/facilitator-onboarding.html",
+    "pages/training-coordinator-progress.html",
+    "pages/moderator.html",
+    "pages/assessor.html",
+    "pages/training-coordinator.html",
+    "pages/learner-directory.html",
+  ]);
+  const workspaceNames = {
+    "pages/learner.html": "Learner",
+    "pages/facilitator.html": "Facilitator",
+    "pages/facilitator-attendance.html": "Facilitator",
+    "pages/facilitator-support.html": "Facilitator",
+    "pages/facilitator-submissions.html": "Facilitator",
+    "pages/facilitator-course-materials.html": "Facilitator",
+    "pages/facilitator-onboarding.html": "Facilitator Onboarding",
+    "pages/moderator.html": "Moderator",
+    "pages/assessor.html": "Assessor",
+    "pages/training-coordinator.html": "Training Coordinator",
+    "pages/learner-directory.html": "Learner Directory",
+  };
+  const pageRoles = {
+    "pages/learner-tasks.html": "pages/learner.html",
+    "pages/facilitator-attendance.html": "pages/facilitator.html",
+    "pages/facilitator-support.html": "pages/facilitator.html",
+    "pages/facilitator-submissions.html": "pages/facilitator.html",
+    "pages/facilitator-course-materials.html": "pages/facilitator.html",
+    "pages/facilitator-onboarding.html": "pages/training-coordinator.html",
+    "pages/training-coordinator-progress.html": "pages/training-coordinator.html",
+    "pages/learner-directory.html": "pages/training-coordinator.html",
+  };
+  const databaseRoles = {
+    "pages/learner.html": "learner",
+    "pages/facilitator.html": "facilitator",
+    "pages/training-coordinator.html": "training_coordinator",
+    "pages/moderator.html": "moderator",
+    "pages/assessor.html": "assessor",
+  };
+  const backendOrigin = window.location.origin;
+  const nativeFetch = window.fetch.bind(window);
+  let supabaseClient;
+
+  function pageKey(pathname) {
+    const marker = pathname.toLowerCase().lastIndexOf("/pages/");
+    return marker === -1 ? "" : pathname.slice(marker + 1).toLowerCase();
+  }
+
+  function loadScript(source) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = source;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`Could not load ${source}.`));
+      document.head.append(script);
+    });
+  }
+
+  async function loadSupabaseClient() {
+    const inPagesDirectory = window.location.pathname.toLowerCase().includes("/pages/");
+    const assetPrefix = inPagesDirectory ? "../assets/" : "assets/";
+    await loadScript(`${assetPrefix}supabase-config.js`);
+    await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+
+    const config = window.KMS_SUPABASE_CONFIG;
+    if (!config?.url || !config?.publishableKey || !window.supabase?.createClient) {
+      throw new Error("Supabase URL and publishable key must be configured.");
+    }
+
+    supabaseClient = window.supabase.createClient(config.url, config.publishableKey, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true,
+      },
+    });
+    window.kmsSupabase = supabaseClient;
+  }
+
+  const supabaseReady = loadSupabaseClient();
+  window.kmsSupabaseReady = supabaseReady;
+
+  window.fetch = async (input, init = {}) => {
+    const requestUrl = input instanceof Request ? input.url : String(input);
+    if (!requestUrl.startsWith("/api/") && !requestUrl.startsWith(`${backendOrigin}/api/`)) {
+      return nativeFetch(input, init);
+    }
+
+    await supabaseReady;
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+
+    const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+    if (data.session?.access_token) {
+      headers.set("Authorization", `Bearer ${data.session.access_token}`);
+    }
+    return nativeFetch(input, { ...init, headers });
+  };
+
+  window.kmsDownloadFile = async (url, fileName) => {
+    const response = await window.fetch(url);
+    if (!response.ok) throw new Error("Could not retrieve the requested file.");
+    const fileUrl = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = fileUrl;
+    link.download = fileName || "download";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+  };
+
+  async function getProfileRole() {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) return null;
+
+    const { data, error } = await supabaseClient
+      .from("user_profiles")
+      .select("role")
+      .eq("id", sessionData.session.user.id)
+      .single();
+    if (error) throw new Error(`Could not load account role: ${error.message}`);
+    return data.role;
+  }
+
+  function workspaceForPage(page) {
+    return pageRoles[page] ?? page;
+  }
+
+  async function requireWorkspaceRole(page) {
+    if (!protectedPages.has(page) && !pageRoles[page]) return;
+
+    const role = await getProfileRole();
+    const requiredRole = databaseRoles[workspaceForPage(page)];
+    if (!role || role !== requiredRole) {
+      window.location.replace("../index.html");
+    }
+  }
+
+  async function initializePageAuth() {
+    const currentPage = pageKey(window.location.pathname);
+    try {
+      await supabaseReady;
+      await requireWorkspaceRole(currentPage);
+    } catch (error) {
+      if (protectedPages.has(currentPage) || pageRoles[currentPage]) {
+        window.location.replace("../index.html");
+        return;
+      }
+      const signInError = document.getElementById("workspaceSignInError");
+      if (signInError) {
+        signInError.textContent = error instanceof Error ? error.message : "Could not initialize Supabase Auth.";
+      }
+    }
+  }
+
+  void initializePageAuth();
+
+  const modal = document.getElementById("workspaceSignInModal");
+  if (!modal) return;
+
+  const form = document.getElementById("workspaceSignInForm");
+  const emailInput = document.getElementById("workspaceEmail");
+  const passwordInput = document.getElementById("workspacePassword");
+  const error = document.getElementById("workspaceSignInError");
+  const title = document.getElementById("workspaceSignInTitle");
+  const note = document.getElementById("workspaceSignInNote");
+  const closeButton = document.getElementById("closeWorkspaceSignIn");
+  let pendingWorkspace = "";
+
+  function closeModal() {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+    error.textContent = "";
+    pendingWorkspace = "";
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+
+  function openModal(workspace) {
+    pendingWorkspace = workspace;
+    title.textContent = `Sign in to ${workspaceNames[workspace]}`;
+    note.textContent = "Sign in with the account provisioned for this KMS workspace.";
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    window.requestAnimationFrame(() => emailInput.focus());
+  }
+
+  document.querySelectorAll(".role-card[href], [data-workspace]").forEach((link) => {
+    const workspace = link.dataset.workspace?.toLowerCase()
+      ?? pageKey(new URL(link.href, window.location.href).pathname);
+    if (!protectedPages.has(workspace)) return;
+
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      try {
+        await supabaseReady;
+        const role = await getProfileRole();
+        if (role && role === databaseRoles[workspaceForPage(workspace)]) {
+          if (link instanceof HTMLAnchorElement) {
+            window.location.assign(link.href);
+          } else {
+            window.location.assign(new URL(workspace, window.location.href));
+          }
+          return;
+        }
+      } catch {
+        // The sign-in form reports initialization or account errors.
+      }
+      openModal(workspace);
+    });
+  });
+
+  closeButton.addEventListener("click", closeModal);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    error.textContent = "";
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email || !password.trim()) {
+      error.textContent = "Enter your email address and password to continue.";
+      return;
+    }
+
+    try {
+      await supabaseReady;
+      const { error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (signInError) throw signInError;
+
+      const role = await getProfileRole();
+      const workspaceRole = pageRoles[pendingWorkspace] ?? pendingWorkspace;
+      if (!role || role !== databaseRoles[workspaceRole]) {
+        await supabaseClient.auth.signOut();
+        throw new Error("This account does not have access to the selected workspace.");
+      }
+      window.location.assign(new URL(pendingWorkspace, window.location.href));
+    } catch (signInError) {
+      error.textContent = signInError instanceof Error
+        ? signInError.message
+        : "Could not sign in to this workspace.";
+    }
+  });
+})();

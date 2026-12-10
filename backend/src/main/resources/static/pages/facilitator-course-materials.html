@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Upload and manage course materials for learners." />
+    <title>KMS | Course Materials</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+    <script src="../assets/facilitator-course-materials.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <nav class="learner-task-nav" aria-label="Facilitator navigation">
+          <a class="back" href="facilitator.html">← Facilitator workspace</a>
+          <a class="back" href="../index.html">All workspaces</a>
+        </nav>
+      </header>
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Facilitator workspace</div>
+          <h1>Course materials</h1>
+          <p>Upload resources for learners to view and download.</p>
+        </div>
+      </section>
+      <p class="task-demo-notice">
+        Course materials are stored securely and are available to authenticated learners.
+      </p>
+      <section class="content-panel learner-task-content">
+        <h2>Upload material</h2>
+        <form id="courseMaterialForm" class="learner-form">
+          <label>Material title<input name="title" maxlength="120" required placeholder="e.g. Workplace safety handbook"></label>
+          <label>Course<select name="courseName" required><option value="">Loading assigned courses…</option></select></label>
+          <label>Choose a file (PDF, Office, text, CSV or image; up to 25 MB)<input name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.png,.jpg,.jpeg" required></label>
+          <button class="button" type="submit">Upload material</button>
+        </form>
+        <p class="form-error" id="courseMaterialError" role="alert"></p>
+        <p class="success" id="courseMaterialSuccess" role="status"></p>
+        <h2 class="learner-subheading">Available to learners</h2>
+        <div id="courseMaterialList" aria-live="polite">
+          <p class="empty">Loading course materials…</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

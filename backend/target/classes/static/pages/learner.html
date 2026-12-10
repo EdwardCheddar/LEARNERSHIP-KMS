@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Learner</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <a class="back" href="../index.html">← All workspaces</a>
+      </header>
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Learner workspace</div>
+          <h1>My learning journey</h1>
+          <p>Track your evidence, feedback and next milestones.</p>
+        </div>
+      </section>
+
+      <div class="metric-grid learner-metrics">
+        <div class="metric"><strong id="evidenceItemCount">0</strong><span>Evidence items</span></div>
+      </div>
+      <p class="form-error" id="learnerDashboardError" role="alert"></p>
+      <section class="content-panel learner-task-panel" id="tasks">
+        <h2>My available tasks</h2>
+        <ul class="task-list task-grid">
+          <li class="task">
+            <div>
+              View course material<small
+                >Read learner resources for workplace learning and assessment</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=materials">View material</a>
+          </li>
+          <li class="task">
+            <div>
+              Upload workplace evidence<small
+                >Add documents, photos or other proof of competence</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=evidence">Add evidence</a>
+          </li>
+          <li class="task">
+            <div>
+              Review facilitator feedback<small
+                >Read guidance on evidence reviews and next steps</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=feedback">View feedback</a>
+          </li>
+          <li class="task">
+            <div>
+              Submit an assessment portfolio<small
+                >Send selected evidence to your facilitator for review</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=portfolio">Submit portfolio</a>
+          </li>
+          <li class="task">
+            <div>
+              Track assessment outcomes<small
+                >Follow results, requests and outstanding requirements</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=outcomes">View outcomes</a>
+          </li>
+          <li class="task">
+            <div>
+              Attend scheduled sessions<small
+                >Check upcoming training and workplace sessions</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=sessions">Open calendar</a>
+          </li>
+          <li class="task">
+            <div>
+              Update personal profile<small
+                >Keep contact and employment details current</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=profile">Update profile</a>
+          </li>
+          <li class="task">
+            <div>
+              Request learner support<small
+                >Raise a question or ask for help with your program</small
+              >
+            </div>
+            <a class="button" href="learner-tasks.html?task=support">Get support</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <script src="../assets/learner-dashboard.js"></script>
+  </body>
+</html>
