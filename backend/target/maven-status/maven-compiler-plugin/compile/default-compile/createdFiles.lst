@@ -6,6 +6,7 @@ com\khunjulwa\lms\model\CourseMaterial.class
 com\khunjulwa\lms\repository\LearnerRepository.class
 com\khunjulwa\lms\config\SupabaseSecurityConfig.class
 com\khunjulwa\lms\controller\LearnerController.class
+com\khunjulwa\lms\controller\HealthController.class
 com\khunjulwa\lms\config\SupabaseSecurityConfig$ServletFilterException.class
 com\khunjulwa\lms\controller\FacilitatorController$TaskUpdateRequest.class
 com\khunjulwa\lms\controller\FacilitatorController.class

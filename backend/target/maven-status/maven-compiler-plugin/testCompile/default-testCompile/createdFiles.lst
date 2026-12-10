@@ -3,4 +3,5 @@ com\khunjulwa\lms\controller\FacilitatorControllerTest.class
 com\khunjulwa\lms\controller\CohortControllerTest.class
 com\khunjulwa\lms\controller\LearnerControllerTest.class
 com\khunjulwa\lms\service\TestFacilitatorAccountProvisioner.class
+com\khunjulwa\lms\controller\HealthControllerTest.class
 com\khunjulwa\lms\service\TestKmsObjectStorage.class
