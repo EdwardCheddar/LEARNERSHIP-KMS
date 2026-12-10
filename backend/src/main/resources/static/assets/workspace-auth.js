@@ -2,7 +2,6 @@
   const protectedPages = new Set([
     "pages/learner.html",
     "pages/learner-tasks.html",
-    "pages/learner-registration.html",
     "pages/facilitator.html",
     "pages/facilitator-attendance.html",
     "pages/facilitator-support.html",
@@ -20,7 +19,6 @@
   const workspaceNames = {
     "pages/learner.html": "Learner",
     "pages/learner-tasks.html": "Learner",
-    "pages/learner-registration.html": "Learner",
     "pages/facilitator.html": "Facilitator",
     "pages/facilitator-attendance.html": "Facilitator",
     "pages/facilitator-support.html": "Facilitator",
@@ -36,7 +34,6 @@
   };
   const pageRoles = {
     "pages/learner-tasks.html": "pages/learner.html",
-    "pages/learner-registration.html": "pages/learner.html",
     "pages/facilitator-attendance.html": "pages/facilitator.html",
     "pages/facilitator-support.html": "pages/facilitator.html",
     "pages/facilitator-submissions.html": "pages/facilitator.html",
