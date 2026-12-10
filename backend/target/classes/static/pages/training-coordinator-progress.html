@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Attendance and Progress</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <nav class="learner-task-nav" aria-label="Training Coordinator navigation">
+          <a class="back" href="training-coordinator.html">← Training Coordinator</a>
+          <a class="back" href="../index.html">All workspaces</a>
+        </nav>
+      </header>
+
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Training Coordinator workspace</div>
+          <h1>Attendance and learner progress</h1>
+          <p>Review attendance, evidence activity and portfolio status across programs.</p>
+        </div>
+        <button class="button" id="refreshProgress" type="button">Refresh data</button>
+      </section>
+
+      <section class="metric-grid progress-metric-grid" aria-label="Progress summary">
+        <div class="metric"><strong id="learnerTotal">—</strong><span>Learners</span></div>
+        <div class="metric"><strong id="presentToday">—</strong><span>Present today</span></div>
+        <div class="metric"><strong id="attendanceRate">—</strong><span>Overall attendance rate</span></div>
+        <div class="metric"><strong id="reviewsDue">—</strong><span>Portfolios awaiting review</span></div>
+      </section>
+
+      <p class="form-error" id="progressError" role="alert" aria-live="polite"></p>
+
+      <section class="content-panel">
+        <div class="progress-filters">
+          <label for="courseFilter">
+            Program
+            <select id="courseFilter">
+              <option value="all">All programs</option>
+            </select>
+          </label>
+          <label for="learnerSearch">
+            Search learners
+            <input id="learnerSearch" type="search" placeholder="Name or email" autocomplete="off" />
+          </label>
+        </div>
+        <p class="progress-data-note">
+          Attendance and learner task activity are read from this browser’s saved data.
+        </p>
+        <div class="table-wrap">
+          <table class="progress-table">
+            <thead>
+              <tr>
+                <th>Learner</th>
+                <th>Program</th>
+                <th>Application</th>
+                <th>Today</th>
+                <th>Attendance rate</th>
+                <th>Evidence</th>
+                <th>Portfolio</th>
+              </tr>
+            </thead>
+            <tbody id="progressRows">
+              <tr><td colspan="7">Loading learner progress…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="../assets/learner-submission-store.js"></script>
+    <script src="../assets/training-coordinator-progress.js"></script>
+  </body>
+</html>
