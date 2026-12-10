@@ -185,6 +185,12 @@ public class SupabaseSecurityConfig {
             } catch (org.springframework.transaction.TransactionException exception) {
                 bufferedResponse.resetBuffer();
                 LOGGER.error("Supabase database transaction failed for {}", request.getRequestURI(), exception);
+                response.setHeader(
+                        "X-KMS-Database-Error",
+                        exception.getMostSpecificCause().getClass().getSimpleName()
+                                + ": "
+                                + exception.getMostSpecificCause().getMessage()
+                );
                 response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "The database transaction could not be completed.");
             }
         }

@@ -1,5 +1,5 @@
 (() => {
-  const learnersUrl = "/api/learners";
+  const learnersUrl = "/api/approved-learners";
   const cohortsUrl = "/api/cohorts";
   const form = document.getElementById("createCohortForm");
   const cityFilter = document.getElementById("cityFilter");

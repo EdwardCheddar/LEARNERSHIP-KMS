@@ -5,6 +5,9 @@ values
     (3, 'Demo Learner Three', 'learner.three@example.invalid', 'TEST-ID-003', 'TEST-PHONE', '2000-03-03', 'Test Address 3', 'Durban', 'Matric', 'Student', '', 'Demo Contact Three', 'TEST-PHONE', 'Project Management', 'Approved'),
     (4, 'Demo Learner Four', 'learner.four@example.invalid', 'TEST-ID-004', 'TEST-PHONE', '2000-04-04', 'Test Address 4', 'Pretoria', 'Higher Certificate', 'Employed', 'Demo Employer', 'Demo Contact Four', 'TEST-PHONE', 'Business Administration', 'Pending');
 
+insert into approved_learners (learner_id)
+values (1), (3);
+
 insert into user_profiles (id, role, display_name)
 values ('00000000-0000-0000-0000-000000000001', 'facilitator', 'Demo Facilitator');
 

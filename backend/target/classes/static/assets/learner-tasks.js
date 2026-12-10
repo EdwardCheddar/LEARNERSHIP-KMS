@@ -138,7 +138,7 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      return await fetch(courseMaterialsUrl, { signal: controller.signal });
+      return await window.kmsAuthenticatedFetch(courseMaterialsUrl, { signal: controller.signal });
     } catch (requestError) {
       if (requestError instanceof DOMException && requestError.name === "AbortError") {
         throw new Error("The KMS backend did not respond within 10 seconds.");
@@ -429,7 +429,7 @@
       return;
     }
     if (activeTask !== "profile") return;
-    fetch(apiUrl)
+    window.kmsAuthenticatedFetch(apiUrl)
       .then((response) => {
         if (!response.ok) throw new Error("Learner profile API is unavailable.");
         return response.json();

@@ -1,5 +1,5 @@
 (() => {
-  const learnersUrl = "/api/learners";
+  const learnersUrl = "/api/approved-learners";
   const attendanceKey = "kmsFacilitatorAttendance";
   const error = document.getElementById("progressError");
   const rows = document.getElementById("progressRows");

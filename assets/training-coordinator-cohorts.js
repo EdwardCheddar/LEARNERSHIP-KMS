@@ -1,5 +1,5 @@
 (() => {
-  const learnersUrl = "/api/learners";
+  const learnersUrl = "/api/approved-learners";
   const cohortsUrl = "/api/cohorts";
   const learnerRows = document.getElementById("approvedLearnerRows");
   const cohortRows = document.getElementById("cohortRows");

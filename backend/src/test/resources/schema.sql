@@ -19,6 +19,12 @@ create table learners (
     updated_at timestamp with time zone default current_timestamp
 );
 
+create table approved_learners (
+    learner_id bigint primary key references learners(id) on delete cascade,
+    approved_at timestamp with time zone not null default current_timestamp,
+    approved_by uuid
+);
+
 create table learner_documents (
     id uuid primary key,
     learner_id bigint not null references learners(id) on delete cascade,

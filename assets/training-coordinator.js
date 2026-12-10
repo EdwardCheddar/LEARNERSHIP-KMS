@@ -5,7 +5,7 @@
   async function loadMetrics() {
     message.textContent = "";
     try {
-      const response = await window.kmsAuthenticatedFetch("/api/learners", {
+      const response = await window.kmsAuthenticatedFetch("/api/approved-learners", {
         headers: { Accept: "application/json" },
       });
       if (!response.ok) throw new Error("Could not load learner records from the backend.");

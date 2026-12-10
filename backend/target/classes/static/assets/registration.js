@@ -62,7 +62,7 @@ registrationForm.addEventListener("submit", async event => {
       String(formData.get("accountPassword") || ""),
       String(payload.fullName || "").trim()
     );
-    const response = await fetch(API_URL, {
+    const response = await window.kmsAuthenticatedFetch(API_URL, {
       method: "POST",
       body: application
     });

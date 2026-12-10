@@ -106,10 +106,10 @@
   const supabaseReady = loadSupabaseClient();
   window.kmsSupabaseReady = supabaseReady;
 
-  window.fetch = async (input, init = {}) => {
+  window.kmsAuthenticatedFetch = async (input, init = {}) => {
     const requestUrl = input instanceof Request ? input.url : String(input);
     if (!requestUrl.startsWith("/api/") && !requestUrl.startsWith(`${backendOrigin}/api/`)) {
-      return nativeFetch(input, init);
+      throw new Error("Authenticated requests must target the KMS API.");
     }
 
     await supabaseReady;
@@ -133,8 +133,16 @@
     return nativeFetch(input, { ...init, headers });
   };
 
+  window.fetch = async (input, init = {}) => {
+    const requestUrl = input instanceof Request ? input.url : String(input);
+    if (requestUrl.startsWith("/api/") || requestUrl.startsWith(`${backendOrigin}/api/`)) {
+      return window.kmsAuthenticatedFetch(input, init);
+    }
+    return nativeFetch(input, init);
+  };
+
   window.kmsDownloadFile = async (url, fileName) => {
-    const response = await window.fetch(url);
+    const response = await window.kmsAuthenticatedFetch(url);
     if (!response.ok) throw new Error("Could not retrieve the requested file.");
     const fileUrl = URL.createObjectURL(await response.blob());
     const link = document.createElement("a");

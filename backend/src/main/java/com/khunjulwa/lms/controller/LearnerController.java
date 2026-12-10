@@ -181,7 +181,11 @@ public class LearnerController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Learner> updateLearnerStatus(@PathVariable Long id, @RequestBody Learner updatedLearner) {
+    public ResponseEntity<Learner> updateLearnerStatus(
+            @PathVariable Long id,
+            @RequestBody Learner updatedLearner,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
         if (id == null) {
             return ResponseEntity.notFound().build();
         }
@@ -195,8 +199,12 @@ public class LearnerController {
 
         String status = updatedLearner.status() == null || updatedLearner.status().isBlank()
                 ? current.status()
-                : updatedLearner.status();
-        Learner updated = learnerRepository.updateStatus(id, status);
+                : updatedLearner.status().trim();
+        if (!Set.of("Pending", "Approved", "Declined").contains(status)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select a valid learner status.");
+        }
+        UUID approvedBy = jwt == null ? null : UUID.fromString(jwt.getSubject());
+        Learner updated = learnerRepository.updateStatus(id, status, approvedBy);
         return ResponseEntity.ok(updated);
     }
 

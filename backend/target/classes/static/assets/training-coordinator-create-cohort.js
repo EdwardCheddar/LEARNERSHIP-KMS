@@ -1,5 +1,5 @@
 (() => {
-  const learnersUrl = "/api/learners";
+  const learnersUrl = "/api/approved-learners";
   const cohortsUrl = "/api/cohorts";
   const form = document.getElementById("createCohortForm");
   const cityFilter = document.getElementById("cityFilter");
@@ -64,8 +64,8 @@
   async function loadCandidates() {
     try {
       const [learnerResponse, cohortResponse] = await Promise.all([
-        fetch(learnersUrl, { headers: { Accept: "application/json" } }),
-        fetch(cohortsUrl, { headers: { Accept: "application/json" } })
+        window.kmsAuthenticatedFetch(learnersUrl, { headers: { Accept: "application/json" } }),
+        window.kmsAuthenticatedFetch(cohortsUrl, { headers: { Accept: "application/json" } })
       ]);
       if (!learnerResponse.ok || !cohortResponse.ok) {
         throw new Error("Could not load approved learners and cohort records.");
@@ -101,7 +101,7 @@
     const submitButton = form.querySelector('button[type="submit"]');
     submitButton.disabled = true;
     try {
-      const response = await fetch(cohortsUrl, {
+      const response = await window.kmsAuthenticatedFetch(cohortsUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({

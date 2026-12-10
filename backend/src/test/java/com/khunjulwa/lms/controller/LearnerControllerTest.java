@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -17,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.hasSize;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.khunjulwa.lms.model.Learner;
@@ -30,6 +32,9 @@ class LearnerControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void shouldCreateLearnerApplicationAsPending() throws Exception {
@@ -181,9 +186,26 @@ class LearnerControllerTest {
 
         mockMvc.perform(patch("/api/learners/{id}/status", learner.id())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"Approved\"}"))
+                        .content("{\"status\":\"Approved\"}")
+                        .with(jwt().jwt(token -> token.subject("00000000-0000-0000-0000-000000000999"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("Approved"));
+
+        Integer approvedCount = jdbcTemplate.queryForObject(
+                "select count(*) from approved_learners where learner_id = ?",
+                Integer.class,
+                learner.id()
+        );
+        org.junit.jupiter.api.Assertions.assertEquals(1, approvedCount);
+    }
+
+    @Test
+    void shouldReturnExistingApprovedLearnersSeparately() throws Exception {
+        mockMvc.perform(get("/api/approved-learners"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].status").value("Approved"))
+                .andExpect(jsonPath("$[1].status").value("Approved"));
     }
 
     @Test

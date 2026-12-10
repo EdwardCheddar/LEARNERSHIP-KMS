@@ -13,6 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class LearnerRepository {
@@ -34,6 +35,19 @@ public class LearnerRepository {
                 "select " + LEARNER_COLUMNS + " from public.learners order by id",
                 (result, rowNumber) -> mapLearner(result.getLong("id"), result)
         );
+        return learners.stream().map(this::attachDocuments).toList();
+    }
+
+    public List<Learner> findApproved() {
+        List<Learner> learners = jdbcTemplate.query("""
+                select l.id, l.full_name, l.email, l.id_number, l.phone_number,
+                       l.date_of_birth, l.address, l.city, l.highest_qualification,
+                       l.employment_status, l.employer_name, l.emergency_contact_name,
+                       l.emergency_contact_phone, l.learnership_program, l.status
+                from public.learners l
+                inner join public.approved_learners approved on approved.learner_id = l.id
+                order by l.id
+                """, (result, rowNumber) -> mapLearner(result.getLong("id"), result));
         return learners.stream().map(this::attachDocuments).toList();
     }
 
@@ -76,12 +90,29 @@ public class LearnerRepository {
         return findById(JdbcGeneratedKeys.requireLong(keyHolder, "id"));
     }
 
-    public Learner updateStatus(long id, String status) {
+    @Transactional
+    public Learner updateStatus(long id, String status, UUID approvedBy) {
+        if (!List.of("Pending", "Approved", "Declined").contains(status)) {
+            throw new IllegalArgumentException("Unsupported learner status.");
+        }
         int updated = jdbcTemplate.update(
                 "update public.learners set status = ?, updated_at = now() where id = ?",
                 status,
                 id
         );
+        if (updated > 0 && "Approved".equals(status)) {
+            jdbcTemplate.update("""
+                    insert into public.approved_learners (learner_id, approved_by)
+                    values (?, ?)
+                    on conflict (learner_id) do update
+                    set approved_at = now(), approved_by = coalesce(excluded.approved_by, approved_learners.approved_by)
+                    """, id, approvedBy);
+        } else if (updated > 0) {
+            jdbcTemplate.update(
+                    "delete from public.approved_learners where learner_id = ?",
+                    id
+            );
+        }
         return updated == 0 ? null : findById(id);
     }
 
