@@ -17,6 +17,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -38,6 +39,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.client.RestOperations;
+import org.springframework.web.client.RestTemplate;
 
 @Configuration
 @Profile("!test")
@@ -45,9 +48,15 @@ public class SupabaseSecurityConfig {
 
     @Bean
     JwtDecoder supabaseJwtDecoder(@Value("${SUPABASE_URL}") String supabaseUrl) {
+        return createJwtDecoder(supabaseUrl, new RestTemplate());
+    }
+
+    static JwtDecoder createJwtDecoder(String supabaseUrl, RestOperations restOperations) {
         String issuer = supabaseUrl + "/auth/v1";
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withJwkSetUri(issuer + "/.well-known/jwks.json")
+                .restOperations(restOperations)
+                .jwsAlgorithm(SignatureAlgorithm.ES256)
                 .build();
         OAuth2TokenValidator<Jwt> audienceValidator = jwt -> jwt.getAudience().contains("authenticated")
                 ? OAuth2TokenValidatorResult.success()
