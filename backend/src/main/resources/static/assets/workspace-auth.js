@@ -56,7 +56,6 @@
   };
   const backendOrigin = window.location.origin;
   const nativeFetch = window.fetch.bind(window);
-  const internalNavigationKey = "kmsInternalWorkspaceNavigation";
   let supabaseClient;
 
   function pageKey(pathname) {
@@ -117,10 +116,20 @@
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
 
-    const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
-    if (data.session?.access_token) {
-      headers.set("Authorization", `Bearer ${data.session.access_token}`);
+    let session = data.session;
+    const expiresAt = session?.expires_at ?? 0;
+    const refreshWindowSeconds = 60;
+    if (session && expiresAt <= Math.floor(Date.now() / 1000) + refreshWindowSeconds) {
+      const refreshed = await supabaseClient.auth.refreshSession();
+      if (refreshed.error) throw refreshed.error;
+      session = refreshed.data.session;
     }
+    if (!session) {
+      throw new Error("Sign in again to access this workspace.");
+    }
+
+    const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+    headers.set("Authorization", `Bearer ${session.access_token}`);
     return nativeFetch(input, { ...init, headers });
   };
 
@@ -260,13 +269,18 @@
       const { error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
 
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        throw new Error("Supabase did not create a session. Sign in again.");
+      }
+
       const role = await getProfileRole();
       const workspaceRole = workspaceGroup(pendingWorkspace);
       if (!role || role !== databaseRoles[workspaceRole]) {
         await supabaseClient.auth.signOut();
         throw new Error("This account does not have access to the selected workspace.");
       }
-      sessionStorage.setItem(internalNavigationKey, "true");
       window.location.assign(new URL(pendingWorkspace, window.location.href));
     } catch (signInError) {
       error.textContent = signInError instanceof Error
@@ -294,9 +308,6 @@
     const currentPage = pageKey(window.location.pathname);
     const targetPage = pageKey(targetUrl.pathname);
     if (!protectedPages.has(currentPage) || workspaceGroup(currentPage) === workspaceGroup(targetPage)) {
-      if (protectedPages.has(currentPage) && workspaceGroup(currentPage) === workspaceGroup(targetPage)) {
-        sessionStorage.setItem(internalNavigationKey, "true");
-      }
       return;
     }
 
@@ -305,9 +316,4 @@
     window.location.assign(targetUrl);
   });
 
-  window.addEventListener("pagehide", () => {
-    if (sessionStorage.getItem(internalNavigationKey) === "true") {
-      sessionStorage.removeItem(internalNavigationKey);
-    }
-  });
 })();
