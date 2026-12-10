@@ -1,3 +1,4 @@
+com\khunjulwa\lms\LmsApplication.class
 com\khunjulwa\lms\model\Facilitator.class
 com\khunjulwa\lms\model\CourseMaterial.class
 com\khunjulwa\lms\config\SupabaseSecurityConfig.class
