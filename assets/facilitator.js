@@ -1,5 +1,5 @@
 (() => {
-  const apiUrl = "http://localhost:9090/api/facilitators/me";
+  const apiUrl = "/api/facilitators/me";
   const taskList = document.getElementById("facilitatorTaskList");
   const coursesPanel = document.getElementById("facilitatorCoursesPanel");
   const courseList = document.getElementById("facilitatorCourseList");
@@ -101,7 +101,7 @@
   }
 
   async function loadMetrics(facilitator) {
-    const response = await fetch("http://localhost:9090/api/learners", {
+    const response = await fetch("/api/learners", {
       headers: { Accept: "application/json" }
     });
     if (!response.ok) throw new Error("Could not load learner records for facilitator metrics.");

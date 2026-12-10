@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:9090/api/learners";
+const API_URL = "/api/learners";
 let selectedLearnerId = null;
 let loadedLearners = new Map();
 let learnerFilter = "all";

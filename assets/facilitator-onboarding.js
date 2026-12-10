@@ -1,5 +1,5 @@
 (() => {
-  const apiUrl = "http://localhost:9090/api/facilitators";
+  const apiUrl = "/api/facilitators";
   const form = document.getElementById("facilitatorForm");
   const list = document.getElementById("facilitatorList");
   const error = document.getElementById("facilitatorFormError");

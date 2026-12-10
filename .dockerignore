@@ -1,0 +1,8 @@
+.git
+.github
+.idea
+.vscode
+backend/target
+backend/*.log
+backend/uploads
+**/node_modules

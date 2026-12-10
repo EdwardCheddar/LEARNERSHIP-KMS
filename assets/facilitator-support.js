@@ -1,8 +1,8 @@
 (() => {
   const statePrefix = "kmsLearnerTaskData:";
   const legacyStateKey = "kmsLearnerTaskData";
-  const learnersUrl = "http://localhost:9090/api/learners";
-  const facilitatorUrl = "http://localhost:9090/api/facilitators/me";
+  const learnersUrl = "/api/learners";
+  const facilitatorUrl = "/api/facilitators/me";
   const queue = document.getElementById("supportQueue");
   const summary = document.getElementById("supportSummary");
   const error = document.getElementById("supportError");

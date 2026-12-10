@@ -1,6 +1,6 @@
 (() => {
-  const learnersUrl = "http://localhost:9090/api/learners";
-  const cohortsUrl = "http://localhost:9090/api/cohorts";
+  const learnersUrl = "/api/learners";
+  const cohortsUrl = "/api/cohorts";
   const learnerRows = document.getElementById("approvedLearnerRows");
   const cohortRows = document.getElementById("cohortRows");
   const error = document.getElementById("cohortListError");

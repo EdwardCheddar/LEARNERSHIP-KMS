@@ -1,8 +1,8 @@
 (() => {
   const legacyStateKey = "kmsLearnerTaskData";
   const stateKeyPrefix = "kmsLearnerTaskData:";
-  const apiUrl = "http://localhost:9090/api/learners";
-  const courseMaterialsUrl = "http://localhost:9090/api/course-materials";
+  const apiUrl = "/api/learners";
+  const courseMaterialsUrl = "/api/course-materials";
   const taskContent = document.getElementById("taskContent");
   const taskTitle = document.getElementById("taskTitle");
   const taskDescription = document.getElementById("taskDescription");

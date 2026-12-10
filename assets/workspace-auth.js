@@ -43,7 +43,7 @@
     "pages/moderator.html": "moderator",
     "pages/assessor.html": "assessor",
   };
-  const backendOrigin = "http://localhost:9090";
+  const backendOrigin = window.location.origin;
   const nativeFetch = window.fetch.bind(window);
   let supabaseClient;
 
@@ -88,7 +88,7 @@
 
   window.fetch = async (input, init = {}) => {
     const requestUrl = input instanceof Request ? input.url : String(input);
-    if (!requestUrl.startsWith(`${backendOrigin}/api/`)) {
+    if (!requestUrl.startsWith("/api/") && !requestUrl.startsWith(`${backendOrigin}/api/`)) {
       return nativeFetch(input, init);
     }
 

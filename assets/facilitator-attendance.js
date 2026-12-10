@@ -1,6 +1,6 @@
 (() => {
-  const learnersUrl = "http://localhost:9090/api/learners";
-  const facilitatorUrl = "http://localhost:9090/api/facilitators/me";
+  const learnersUrl = "/api/learners";
+  const facilitatorUrl = "/api/facilitators/me";
   const storageKey = "kmsFacilitatorAttendance";
   const list = document.getElementById("attendanceList");
   const summary = document.getElementById("attendanceSummary");

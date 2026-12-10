@@ -1,5 +1,5 @@
 (() => {
-  const apiUrl = "http://localhost:9090/api/course-materials";
+  const apiUrl = "/api/course-materials";
   const form = document.getElementById("courseMaterialForm");
   const list = document.getElementById("courseMaterialList");
   const error = document.getElementById("courseMaterialError");
@@ -49,7 +49,7 @@
   async function loadMaterials() {
     list.innerHTML = '<p class="empty">Loading course materials…</p>';
     const [facilitatorResponse, materialsResponse] = await Promise.all([
-      fetchApi("http://localhost:9090/api/facilitators/me"),
+      fetchApi("/api/facilitators/me"),
       fetchApi(apiUrl),
     ]);
     if (!facilitatorResponse.ok || !materialsResponse.ok) {

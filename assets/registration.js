@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:9090/api/learners";
+const API_URL = "/api/learners";
 const registrationForm = document.getElementById("registrationForm");
 const formError = document.getElementById("formError");
 const formSuccess = document.getElementById("formSuccess");
