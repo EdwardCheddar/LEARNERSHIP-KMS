@@ -66,7 +66,7 @@ async function loadLearners() {
   const emptyState = document.getElementById("emptyState");
   if (!rows) return;
   try {
-    const response = await fetch(API_URL);
+    const response = await window.kmsAuthenticatedFetch(API_URL);
     if (!response.ok) throw new Error("Could not load learners. Start the backend on port 9090.");
     const learners = await response.json();
     loadedLearners = new Map(learners.map(learner => [Number(learner.id), learner]));
@@ -181,7 +181,7 @@ async function submitLearner(event) {
   payload.status = "Pending";
 
   try {
-    const response = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const response = await window.kmsAuthenticatedFetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     if (!response.ok) throw new Error("Could not submit learner application.");
     form.reset();
     success.textContent = "Application submitted and sent for admin approval.";
@@ -192,12 +192,12 @@ async function submitLearner(event) {
 
 async function deleteLearner(id) {
   if (!confirm("Remove this learner from the directory?")) return;
-  const response = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+  const response = await window.kmsAuthenticatedFetch(`${API_URL}/${id}`, { method: "DELETE" });
   if (response.ok) loadLearners();
 }
 
 async function updateStatus(id, status) {
-  const response = await fetch(`${API_URL}/${id}/status`, {
+  const response = await window.kmsAuthenticatedFetch(`${API_URL}/${id}/status`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status })
@@ -222,7 +222,7 @@ document.addEventListener("click", async event => {
     try {
       const learnerId = encodeURIComponent(decodeURIComponent(downloadButton.dataset.downloadLearner));
       const documentId = encodeURIComponent(decodeURIComponent(downloadButton.dataset.downloadDocument));
-      const response = await fetch(`${API_URL}/${learnerId}/documents/${documentId}`);
+      const response = await window.kmsAuthenticatedFetch(`${API_URL}/${learnerId}/documents/${documentId}`);
       if (!response.ok) throw new Error("Could not retrieve this learner document.");
       const fileUrl = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
@@ -263,7 +263,7 @@ document.addEventListener("click", async event => {
       setDetailsVisibility(true);
       setSelectedLearnerRow(learnerId);
     } else {
-      const response = await fetch(`${API_URL}/${learnerId}`);
+      const response = await window.kmsAuthenticatedFetch(`${API_URL}/${learnerId}`);
       if (response.ok) {
         const fetchedLearner = await response.json();
         loadedLearners.set(Number(learnerId), fetchedLearner);

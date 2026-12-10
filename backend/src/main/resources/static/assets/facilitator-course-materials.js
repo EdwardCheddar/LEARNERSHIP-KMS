@@ -35,7 +35,7 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      return await fetch(url, { ...options, signal: controller.signal });
+      return await window.kmsAuthenticatedFetch(url, { ...options, signal: controller.signal });
     } catch (requestError) {
       if (requestError instanceof DOMException && requestError.name === "AbortError") {
         throw new Error("The KMS backend did not respond within 10 seconds.");

@@ -21,8 +21,8 @@
     error.textContent = "";
     try {
       const [learnerResponse, cohortResponse] = await Promise.all([
-        fetch(learnersUrl, { headers: { Accept: "application/json" } }),
-        fetch(cohortsUrl, { headers: { Accept: "application/json" } })
+        window.kmsAuthenticatedFetch(learnersUrl, { headers: { Accept: "application/json" } }),
+        window.kmsAuthenticatedFetch(cohortsUrl, { headers: { Accept: "application/json" } })
       ]);
       if (!learnerResponse.ok || !cohortResponse.ok) {
         throw new Error("Could not load approved learners and cohort records.");

@@ -66,8 +66,8 @@
   async function loadQueue() {
     try {
       const [learnerResponse, facilitatorResponse] = await Promise.all([
-        fetch(learnersUrl, { headers: { Accept: "application/json" } }),
-        fetch(facilitatorUrl, { headers: { Accept: "application/json" } }),
+        window.kmsAuthenticatedFetch(learnersUrl, { headers: { Accept: "application/json" } }),
+        window.kmsAuthenticatedFetch(facilitatorUrl, { headers: { Accept: "application/json" } }),
       ]);
       if (!learnerResponse.ok || !facilitatorResponse.ok) throw new Error("Could not load facilitator courses and learner records.");
       const [learners, facilitator] = await Promise.all([learnerResponse.json(), facilitatorResponse.json()]);

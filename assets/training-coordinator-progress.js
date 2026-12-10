@@ -134,7 +134,7 @@
     error.textContent = "";
     rows.innerHTML = '<tr><td colspan="7">Loading learner progress…</td></tr>';
     try {
-      const response = await fetch(learnersUrl, { headers: { Accept: "application/json" } });
+      const response = await window.kmsAuthenticatedFetch(learnersUrl, { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("Could not load learner records from the backend.");
       const data = await response.json();
       if (!Array.isArray(data)) throw new Error("The learner service returned an invalid response.");

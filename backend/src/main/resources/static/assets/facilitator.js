@@ -101,7 +101,7 @@
   }
 
   async function loadMetrics(facilitator) {
-    const response = await fetch("/api/learners", {
+    const response = await window.kmsAuthenticatedFetch("/api/learners", {
       headers: { Accept: "application/json" }
     });
     if (!response.ok) throw new Error("Could not load learner records for facilitator metrics.");
@@ -132,7 +132,7 @@
   }
 
   async function fetchFacilitator() {
-    const response = await fetch(apiUrl, { headers: { Accept: "application/json" } });
+    const response = await window.kmsAuthenticatedFetch(apiUrl, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Could not load the signed-in facilitator profile.");
     return response.json();
   }

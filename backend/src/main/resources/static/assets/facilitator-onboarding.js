@@ -27,7 +27,7 @@
   }
 
   async function loadFacilitators() {
-    const response = await fetch(apiUrl, { headers: { Accept: "application/json" } });
+    const response = await window.kmsAuthenticatedFetch(apiUrl, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Could not load facilitators.");
     renderFacilitators(await response.json());
   }
@@ -53,7 +53,7 @@
     };
 
     try {
-      const response = await fetch(apiUrl, {
+      const response = await window.kmsAuthenticatedFetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)

@@ -113,8 +113,8 @@
   async function loadAttendanceData() {
     try {
       const [learnerResponse, facilitatorResponse] = await Promise.all([
-        fetch(learnersUrl, { headers: { Accept: "application/json" } }),
-        fetch(facilitatorUrl, { headers: { Accept: "application/json" } }),
+        window.kmsAuthenticatedFetch(learnersUrl, { headers: { Accept: "application/json" } }),
+        window.kmsAuthenticatedFetch(facilitatorUrl, { headers: { Accept: "application/json" } }),
       ]);
       if (!learnerResponse.ok || !facilitatorResponse.ok) {
         throw new Error("Unable to load assigned courses and learners.");
