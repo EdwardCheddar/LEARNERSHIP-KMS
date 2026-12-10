@@ -266,6 +266,7 @@
         await supabaseClient.auth.signOut();
         throw new Error("This account does not have access to the selected workspace.");
       }
+      sessionStorage.setItem(internalNavigationKey, "true");
       window.location.assign(new URL(pendingWorkspace, window.location.href));
     } catch (signInError) {
       error.textContent = signInError instanceof Error
@@ -307,8 +308,6 @@
   window.addEventListener("pagehide", () => {
     if (sessionStorage.getItem(internalNavigationKey) === "true") {
       sessionStorage.removeItem(internalNavigationKey);
-      return;
     }
-    void signOutLocally();
   });
 })();
