@@ -5,20 +5,37 @@ const formSuccess = document.getElementById("formSuccess");
 
 async function authenticateApplicant(email, password, fullName) {
   await window.kmsSupabaseReady;
+
+  const { data: signInData, error: signInError } = await window.kmsSupabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+  if (!signInError && signInData.session) return;
+
+  if (signInError?.message.toLowerCase().includes("email not confirmed")) {
+    throw new Error("Check your email to confirm the account before submitting this application.");
+  }
+
+  const isUnknownAccount = signInError?.message.toLowerCase().includes("invalid login credentials")
+    || signInError?.message.toLowerCase().includes("invalid credentials");
+  if (!isUnknownAccount) {
+    throw new Error(signInError?.message || "Could not authenticate the learner account.");
+  }
+
   const { data: signUpData, error: signUpError } = await window.kmsSupabase.auth.signUp({
     email,
     password,
     options: { data: { full_name: fullName } },
   });
-  if (signUpError) throw new Error(signUpError.message);
+  if (signUpError) {
+    if (signUpError.status === 429 || signUpError.message.toLowerCase().includes("rate limit")) {
+      throw new Error("Supabase email rate limit reached. Wait a few minutes before trying again.");
+    }
+    throw new Error(signUpError.message);
+  }
   if (signUpData.session) return;
 
-  const { error: signInError } = await window.kmsSupabase.auth.signInWithPassword({ email, password });
-  if (!signInError) return;
-  if (signInError.message.toLowerCase().includes("email not confirmed")) {
-    throw new Error("Check your email to confirm the account, then submit this application again.");
-  }
-  throw new Error("Confirm your email if requested, then sign in and submit the application again.");
+  throw new Error("Check your email to confirm the account, then submit this application again.");
 }
 
 registrationForm.addEventListener("submit", async event => {
