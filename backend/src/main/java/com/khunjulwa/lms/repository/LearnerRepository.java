@@ -61,6 +61,44 @@ public class LearnerRepository {
     }
 
     public Learner insert(Learner learner, UUID userId) {
+        int updated = jdbcTemplate.update("""
+                update public.learners set
+                    full_name = ?,
+                    email = ?,
+                    id_number = ?,
+                    phone_number = ?,
+                    date_of_birth = ?,
+                    address = ?,
+                    city = ?,
+                    highest_qualification = ?,
+                    employment_status = ?,
+                    employer_name = ?,
+                    emergency_contact_name = ?,
+                    emergency_contact_phone = ?,
+                    learnership_program = ?,
+                    status = 'Pending',
+                    updated_at = now()
+                where user_id = ?
+                """,
+                learner.fullName(),
+                learner.email(),
+                learner.idNumber(),
+                learner.phoneNumber(),
+                parseDate(learner.dateOfBirth()),
+                learner.address(),
+                learner.city(),
+                learner.highestQualification(),
+                learner.employmentStatus(),
+                learner.employerName(),
+                learner.emergencyContactName(),
+                learner.emergencyContactPhone(),
+                learner.learnershipProgram(),
+                userId
+        );
+        if (updated > 0) {
+            return findByUserId(userId);
+        }
+
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement("""
@@ -88,6 +126,18 @@ public class LearnerRepository {
             return statement;
         }, keyHolder);
         return findById(JdbcGeneratedKeys.requireLong(keyHolder, "id"));
+    }
+
+    private Learner findByUserId(UUID userId) {
+        List<Learner> learners = jdbcTemplate.query(
+                "select " + LEARNER_COLUMNS + " from public.learners where user_id = ?",
+                (result, rowNumber) -> mapLearner(result.getLong("id"), result),
+                userId
+        );
+        if (learners.isEmpty()) {
+            throw new IllegalStateException("The learner application was not found after updating it.");
+        }
+        return attachDocuments(learners.get(0));
     }
 
     @Transactional

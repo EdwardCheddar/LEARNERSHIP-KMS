@@ -44,7 +44,7 @@ async function authenticatedFetch(input, init = {}) {
   return fetch(input, { ...init, headers });
 }
 
-async function authenticateApplicant(email, password, fullName) {
+async function authenticateApplicant(email, password, registrationData) {
   await supabaseReady;
 
   const { data: signInData, error: signInError } = await window.kmsSupabase.auth.signInWithPassword({
@@ -66,7 +66,7 @@ async function authenticateApplicant(email, password, fullName) {
   const { data: signUpData, error: signUpError } = await window.kmsSupabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } },
+    options: { data: registrationData },
   });
   if (signUpError) {
     if (signUpError.status === 429 || signUpError.message.toLowerCase().includes("rate limit")) {
@@ -101,7 +101,7 @@ registrationForm.addEventListener("submit", async event => {
     await authenticateApplicant(
       String(payload.email || "").trim(),
       String(formData.get("accountPassword") || ""),
-      String(payload.fullName || "").trim()
+      payload
     );
     const response = await authenticatedFetch(API_URL, {
       method: "POST",

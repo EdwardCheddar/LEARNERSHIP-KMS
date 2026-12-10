@@ -65,6 +65,50 @@ class LearnerControllerTest {
     }
 
     @Test
+    void shouldCompleteTriggerCreatedLearnerWithAllApplicationDetails() throws Exception {
+        String userId = "00000000-0000-0000-0000-000000000321";
+        jdbcTemplate.update("""
+                insert into learners (user_id, full_name, email, status)
+                values (?, ?, ?, 'Pending')
+                """, java.util.UUID.fromString(userId), "Complete Demo Learner", "complete@example.invalid");
+
+        Learner application = new Learner(
+                null,
+                "Complete Demo Learner",
+                "complete@example.invalid",
+                "TEST-ID-321",
+                "0712345678",
+                "1995-06-15",
+                "321 Test Street",
+                "Johannesburg",
+                "National Diploma",
+                "Employed",
+                "Demo Employer",
+                "Emergency Contact",
+                "0798765432",
+                "Software Development",
+                "Pending"
+        );
+
+        mockMvc.perform(post("/api/learners")
+                        .with(jwt().jwt(token -> token.subject(userId)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(application)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idNumber").value("TEST-ID-321"))
+                .andExpect(jsonPath("$.phoneNumber").value("0712345678"))
+                .andExpect(jsonPath("$.dateOfBirth").value("1995-06-15"))
+                .andExpect(jsonPath("$.address").value("321 Test Street"))
+                .andExpect(jsonPath("$.city").value("Johannesburg"))
+                .andExpect(jsonPath("$.highestQualification").value("National Diploma"))
+                .andExpect(jsonPath("$.employmentStatus").value("Employed"))
+                .andExpect(jsonPath("$.employerName").value("Demo Employer"))
+                .andExpect(jsonPath("$.emergencyContactName").value("Emergency Contact"))
+                .andExpect(jsonPath("$.emergencyContactPhone").value("0798765432"))
+                .andExpect(jsonPath("$.learnershipProgram").value("Software Development"));
+    }
+
+    @Test
     void shouldRequireCityWhenCreatingLearner() throws Exception {
         mockMvc.perform(post("/api/learners")
                         .contentType(MediaType.APPLICATION_JSON)
