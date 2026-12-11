@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Training Coordinator Sign In</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <a class="back" href="../index.html">All workspaces</a>
+      </header>
+      <section class="content-panel" style="max-width: 520px; margin: 0 auto;">
+        <div class="eyebrow">Training Coordinator workspace</div>
+        <h1 style="font-size: clamp(36px, 5vw, 52px);">Sign in</h1>
+        <p>Sign in each time you open the coordinator workspace.</p>
+        <form id="coordinatorSignInForm">
+          <label for="coordinatorEmail">Email address</label>
+          <input id="coordinatorEmail" name="email" type="email" autocomplete="username" required />
+          <label for="coordinatorPassword">Password</label>
+          <input id="coordinatorPassword" name="password" type="password" autocomplete="current-password" required />
+          <button class="button" type="submit" style="margin-top: 18px;">Sign in</button>
+          <p class="form-error" id="coordinatorSignInError" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+    <script src="../assets/training-coordinator-sign-in.js"></script>
+  </body>
+</html>
