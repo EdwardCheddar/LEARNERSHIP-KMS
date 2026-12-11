@@ -196,6 +196,13 @@ class LearnerControllerTest {
         mockMvc.perform(delete("/api/learners/{id}", learner.id())
                         .with(jwt().jwt(token -> token.subject("00000000-0000-0000-0000-000000000123"))))
                 .andExpect(status().isNoContent());
+
+        Integer remainingApprovedCount = jdbcTemplate.queryForObject(
+                "select count(*) from approved_learners where learner_id = ?",
+                Integer.class,
+                learner.id()
+        );
+        org.junit.jupiter.api.Assertions.assertEquals(0, remainingApprovedCount);
     }
 
     @Test
@@ -241,6 +248,20 @@ class LearnerControllerTest {
                 learner.id()
         );
         org.junit.jupiter.api.Assertions.assertEquals(1, approvedCount);
+
+        mockMvc.perform(patch("/api/learners/{id}/status", learner.id())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"Declined\"}")
+                        .with(jwt().jwt(token -> token.subject("00000000-0000-0000-0000-000000000999"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("Declined"));
+
+        Integer removedApprovedCount = jdbcTemplate.queryForObject(
+                "select count(*) from approved_learners where learner_id = ?",
+                Integer.class,
+                learner.id()
+        );
+        org.junit.jupiter.api.Assertions.assertEquals(0, removedApprovedCount);
     }
 
     @Test
