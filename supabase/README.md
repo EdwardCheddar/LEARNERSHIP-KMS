@@ -53,6 +53,9 @@ The static pages use the project's publishable key and Supabase Auth. The
 facilitator-onboarding API additionally needs `SUPABASE_SERVICE_ROLE_KEY` to
 provision Auth users; it is read only by the backend and must never be placed
 in a page or checked into source control.
+For Render deployments, set this value in the service's Environment settings.
+`render.yaml` declares it as a non-synced secret so the key remains outside the
+repository.
 
 Browser-local learner activity (evidence metadata, submissions, support
 requests, session responses, and attendance) still needs an authenticated
