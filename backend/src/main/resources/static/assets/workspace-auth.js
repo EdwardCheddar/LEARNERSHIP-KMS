@@ -53,6 +53,11 @@
   };
   const backendOrigin = window.location.origin;
   const nativeFetch = window.fetch.bind(window);
+  const currentPage = pageKey(window.location.pathname);
+  const isProtectedPage = protectedPages.has(currentPage) || Boolean(pageRoles[currentPage]);
+  if (isProtectedPage) {
+    document.documentElement.hidden = true;
+  }
   let supabaseClient;
 
   function pageKey(pathname) {
@@ -165,24 +170,42 @@
     return data.role;
   }
 
+  async function isApprovedLearner() {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) return false;
+
+    const { data, error } = await supabaseClient
+      .from("learners")
+      .select("status")
+      .eq("user_id", sessionData.session.user.id)
+      .maybeSingle();
+    if (error) throw new Error(`Could not load learner approval status: ${error.message}`);
+    return data?.status === "Approved";
+  }
+
   async function requireWorkspaceRole(page) {
     if (!protectedPages.has(page) && !pageRoles[page]) return;
 
     const role = await getProfileRole();
     const requiredRole = databaseRoles[workspaceGroup(page)];
     if (!role || role !== requiredRole) {
-      window.location.replace("../index.html");
+      window.location.replace(`../index.html?workspace=${encodeURIComponent(page)}`);
+      return;
+    }
+    if (requiredRole === "learner" && !(await isApprovedLearner())) {
+      await supabaseClient.auth.signOut({ scope: "local" });
+      window.location.replace("../index.html?workspace=pages%2Flearner.html");
     }
   }
 
   async function initializePageAuth() {
-    const currentPage = pageKey(window.location.pathname);
     try {
       await supabaseReady;
       await requireWorkspaceRole(currentPage);
     } catch (error) {
       if (protectedPages.has(currentPage) || pageRoles[currentPage]) {
-        window.location.replace("../index.html");
+        window.location.replace(`../index.html?workspace=${encodeURIComponent(currentPage)}`);
         return;
       }
       const signInError = document.getElementById("workspaceSignInError");
@@ -193,6 +216,15 @@
   }
 
   void initializePageAuth();
+
+  supabaseReady.then(async () => {
+    if (!isProtectedPage) return;
+    const role = await getProfileRole();
+    const requiredRole = databaseRoles[workspaceGroup(currentPage)];
+    if (role === requiredRole) {
+      document.documentElement.hidden = false;
+    }
+  }).catch(() => {});
 
   const modal = document.getElementById("workspaceSignInModal");
   if (!modal) return;
@@ -205,6 +237,11 @@
   const note = document.getElementById("workspaceSignInNote");
   const closeButton = document.getElementById("closeWorkspaceSignIn");
   let pendingWorkspace = "";
+
+  const requestedWorkspace = new URLSearchParams(window.location.search).get("workspace");
+  if (requestedWorkspace && protectedPages.has(requestedWorkspace)) {
+    openModal(requestedWorkspace);
+  }
 
   function closeModal() {
     modal.classList.remove("open");
@@ -285,6 +322,10 @@
       if (!role || role !== databaseRoles[workspaceRole]) {
         await supabaseClient.auth.signOut();
         throw new Error("This account does not have access to the selected workspace.");
+      }
+      if (workspaceRole === "pages/learner.html" && !(await isApprovedLearner())) {
+        await supabaseClient.auth.signOut({ scope: "local" });
+        throw new Error("Your application is pending approval. Use your registration email and password after approval.");
       }
       window.location.assign(new URL(pendingWorkspace, window.location.href));
     } catch (signInError) {
