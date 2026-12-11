@@ -71,7 +71,8 @@
 
   async function signOutLocally() {
     if (!supabaseClient) return;
-    await supabaseClient.auth.signOut({ scope: "local" });
+    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+    if (error) throw error;
   }
 
   function loadScript(source) {
@@ -107,6 +108,22 @@
 
   const supabaseReady = loadSupabaseClient();
   window.kmsSupabaseReady = supabaseReady;
+
+  document.querySelectorAll("[data-sign-out]").forEach((link) => {
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      if (link.getAttribute("aria-disabled") === "true") return;
+      link.setAttribute("aria-disabled", "true");
+      try {
+        await supabaseReady;
+        await signOutLocally();
+        window.location.assign(link.href);
+      } catch (signOutError) {
+        link.removeAttribute("aria-disabled");
+        window.alert(signOutError instanceof Error ? signOutError.message : "Could not sign out.");
+      }
+    });
+  });
 
   window.kmsAuthenticatedFetch = async (input, init = {}) => {
     const requestUrl = input instanceof Request ? input.url : String(input);
