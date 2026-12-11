@@ -165,8 +165,11 @@
       .from("user_profiles")
       .select("role")
       .eq("id", sessionData.session.user.id)
-      .single();
+      .maybeSingle();
     if (error) throw new Error(`Could not load account role: ${error.message}`);
+    if (!data) {
+      throw new Error("Your account profile is missing. Ask an administrator to restore it, then sign in again.");
+    }
     return data.role;
   }
 
@@ -298,7 +301,7 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     error.textContent = "";
-    const email = emailInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
     const password = passwordInput.value;
 
     if (!email || !password.trim()) {
@@ -306,6 +309,9 @@
       return;
     }
 
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Signing in...";
     try {
       await supabaseReady;
       const { error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -319,8 +325,13 @@
 
       const role = await getProfileRole();
       const workspaceRole = workspaceGroup(pendingWorkspace);
-      if (!role || role !== databaseRoles[workspaceRole]) {
-        await supabaseClient.auth.signOut();
+      const requiredRole = databaseRoles[workspaceRole];
+      if (!requiredRole) {
+        await signOutLocally();
+        throw new Error("The selected workspace is not configured for sign in.");
+      }
+      if (!role || role !== requiredRole) {
+        await signOutLocally();
         throw new Error("This account does not have access to the selected workspace.");
       }
       if (workspaceRole === "pages/learner.html" && !(await isApprovedLearner())) {
@@ -332,6 +343,9 @@
       error.textContent = signInError instanceof Error
         ? signInError.message
         : "Could not sign in to this workspace.";
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Continue to workspace";
     }
   });
 
