@@ -51,6 +51,7 @@
     "pages/moderator.html": "moderator",
     "pages/assessor.html": "assessor",
   };
+  const coordinatorSignInKey = "kmsCoordinatorSignedIn";
   const backendOrigin = window.location.origin;
   const nativeFetch = window.fetch.bind(window);
   const currentPage = pageKey(window.location.pathname);
@@ -69,10 +70,16 @@
     return pageRoles[page] ?? page;
   }
 
+  function hasCoordinatorSignIn() {
+    return window.sessionStorage.getItem(coordinatorSignInKey) === "true";
+  }
+
   async function signOutLocally() {
-    if (!supabaseClient) return;
-    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
-    if (error) throw error;
+    if (supabaseClient) {
+      const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    }
+    window.sessionStorage.removeItem(coordinatorSignInKey);
   }
 
   function loadScript(source) {
@@ -207,8 +214,13 @@
   async function requireWorkspaceRole(page) {
     if (!protectedPages.has(page) && !pageRoles[page]) return;
 
-    const role = await getProfileRole();
     const requiredRole = databaseRoles[workspaceGroup(page)];
+    if (requiredRole === "training_coordinator" && !hasCoordinatorSignIn()) {
+      window.location.replace("training-coordinator-sign-in.html");
+      return;
+    }
+
+    const role = await getProfileRole();
     if (!role || role !== requiredRole) {
       window.location.replace(`../index.html?workspace=${encodeURIComponent(page)}`);
       return;
@@ -241,7 +253,8 @@
     if (!isProtectedPage) return;
     const role = await getProfileRole();
     const requiredRole = databaseRoles[workspaceGroup(currentPage)];
-    if (role === requiredRole) {
+    if (role === requiredRole
+      && (requiredRole !== "training_coordinator" || hasCoordinatorSignIn())) {
       document.documentElement.hidden = false;
     }
   }).catch(() => {});
