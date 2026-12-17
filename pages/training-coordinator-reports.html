@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KMS | Program Reports</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <script src="../assets/workspace-auth.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
+        <nav class="learner-task-nav" aria-label="Training Coordinator navigation">
+          <a class="back" href="training-coordinator.html">← Training Coordinator</a>
+          <a class="back" href="../index.html" data-sign-out>Sign out</a>
+        </nav>
+      </header>
+
+      <section class="dashboard-head">
+        <div>
+          <div class="eyebrow">Training Coordinator workspace</div>
+          <h1>Program reports</h1>
+          <p>Review performance, completion and compliance information.</p>
+        </div>
+        <div class="report-actions report-export-actions">
+          <button class="button" id="printReport" type="button">Print / Save PDF</button>
+          <button class="button" id="downloadReport" type="button">Download CSV</button>
+        </div>
+      </section>
+
+      <section class="metric-grid" aria-label="Program report summary">
+        <div class="metric"><strong id="reportLearnerTotal">—</strong><span>Learners</span></div>
+        <div class="metric"><strong id="reportAttendanceRate">—</strong><span>Overall attendance</span></div>
+        <div class="metric"><strong id="reportEvidenceTotal">—</strong><span>Evidence items</span></div>
+      </section>
+
+      <p class="form-error" id="reportError" role="alert" aria-live="polite"></p>
+
+      <section class="content-panel">
+        <div class="report-filters">
+          <label for="reportProgramFilter">
+            Program
+            <select id="reportProgramFilter">
+              <option value="all">All programs</option>
+            </select>
+          </label>
+          <label for="reportSearch">
+            Search learners
+            <input id="reportSearch" type="search" placeholder="Name or email" autocomplete="off" />
+          </label>
+        </div>
+        <div class="report-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Learner</th>
+                <th>Program</th>
+                <th>Cohort</th>
+                <th>Application</th>
+                <th>Today</th>
+                <th>Attendance rate</th>
+                <th>Evidence</th>
+                <th>Portfolio</th>
+              </tr>
+            </thead>
+            <tbody id="reportRows">
+              <tr><td colspan="8">Loading program report…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="../assets/learner-submission-store.js"></script>
+    <script src="../assets/training-coordinator-reports.js"></script>
+  </body>
+</html>

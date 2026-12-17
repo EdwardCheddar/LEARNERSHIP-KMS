@@ -8,7 +8,6 @@
   const learnerTotal = document.getElementById("learnerTotal");
   const presentToday = document.getElementById("presentToday");
   const attendanceRate = document.getElementById("attendanceRate");
-  const reviewsDue = document.getElementById("reviewsDue");
   let learners = [];
   let statesByEmail = new Map();
   let attendanceByDay = {};
@@ -77,14 +76,9 @@
       presentMarks += counts.present;
       totalMarks += counts.marked;
     }
-    const portfoliosAwaitingReview = learners.filter((learner) =>
-      learnerState(learner)?.portfolio.status === "Submitted"
-    ).length;
-
     learnerTotal.textContent = String(learners.length);
     presentToday.textContent = String(presentCount);
     attendanceRate.textContent = totalMarks ? `${Math.round((presentMarks / totalMarks) * 100)}%` : "—";
-    reviewsDue.textContent = String(portfoliosAwaitingReview);
   }
 
   function renderRows() {
@@ -157,7 +151,6 @@
       learnerTotal.textContent = "—";
       presentToday.textContent = "—";
       attendanceRate.textContent = "—";
-      reviewsDue.textContent = "—";
       rows.innerHTML = '<tr><td colspan="7">Learner progress could not be loaded.</td></tr>';
       error.textContent = loadError instanceof Error ? loadError.message : "Could not load learner progress.";
     }

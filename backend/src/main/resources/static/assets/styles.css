@@ -166,12 +166,25 @@ h1 { max-width:680px; margin:10px 0 16px; font-size:clamp(42px,6vw,74px); line-h
 .task-grid .task small { margin-top:7px; font-size:12px; font-weight:400; line-height:1.55; }
 .task-grid .task .button { position:relative; z-index:1; margin-top:auto; }
 
-.progress-metric-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.progress-metric-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
 .coordinator-metrics { grid-template-columns:minmax(0, 1fr); max-width:360px; }
 .progress-filters { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
 .cohort-page-actions { display:flex; align-items:center; justify-content:space-between; gap:18px; }
 .cohort-page-actions h2 { margin-bottom:6px; }
 .cohort-page-actions p { margin:0; color:var(--muted); font:13px/1.5 "Trebuchet MS",sans-serif; }
+.report-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:10px; }
+.report-filters { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-bottom:18px; }
+.report-table-wrap { overflow-x:auto; }
+.report-table-wrap table { min-width:980px; }
+.report-status { display:inline-block; padding:5px 9px; border-radius:999px; color:var(--teal-dark); background:var(--teal-soft); font:700 11px "Trebuchet MS",sans-serif; }
+@media print {
+  body { background:#fff; }
+  body::before, .topbar, .dashboard-head .report-actions, .report-filters, .report-export-actions { display:none !important; }
+  .shell { max-width:none; padding:0; }
+  .content-panel, .metric { box-shadow:none; break-inside:avoid; }
+  .report-table-wrap { overflow:visible; }
+  .report-table-wrap table { min-width:0; font-size:11px; }
+}
 .cohort-list-panel { margin-top:22px; }
 .cohort-create-fields { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
 .cohort-selection-count { color:var(--teal-dark); font:700 13px "Trebuchet MS",sans-serif; }
