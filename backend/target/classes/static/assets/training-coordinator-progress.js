@@ -101,7 +101,12 @@
       const state = learnerState(learner);
       const attendance = attendanceFor(learner.id);
       const evidenceCount = Array.isArray(state?.state.evidence) ? state.state.evidence.length : 0;
-      const portfolioStatus = state?.portfolio.status || "Not started";
+      const rawPortfolioStatus = state?.portfolio.status || "Not started";
+      const portfolioStatus = rawPortfolioStatus === "Approved"
+        ? "Competent"
+        : rawPortfolioStatus === "Changes requested"
+          ? "Not yet competent"
+          : rawPortfolioStatus;
       return `
         <tr>
           <td><strong>${escapeHtml(learner.fullName || "Unnamed learner")}</strong><small>${escapeHtml(learner.email || "No email")}</small></td>

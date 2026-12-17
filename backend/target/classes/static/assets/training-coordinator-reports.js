@@ -96,7 +96,11 @@
           today: attendanceFor(learner.id).today,
           attendanceRate: attendanceFor(learner.id).rate,
           evidenceCount,
-          portfolio: state?.portfolio.status || "Not started",
+          portfolio: state?.portfolio.status === "Approved"
+            ? "Competent"
+            : state?.portfolio.status === "Changes requested"
+              ? "Not yet competent"
+              : state?.portfolio.status || "Not started",
         };
       });
   }

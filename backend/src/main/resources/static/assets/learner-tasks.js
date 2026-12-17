@@ -204,7 +204,8 @@
     if (!review) {
       return `<div class="learner-empty-state"><h2>No facilitator feedback yet</h2><p>Feedback will appear here after a facilitator reviews your portfolio submission.</p><a class="button" href="?task=evidence">Add evidence</a></div>`;
     }
-    return `<div class="learner-outcome-card"><span class="status">Portfolio review · ${escapeHtml(review.status)}</span><strong>${escapeHtml(review.status)}</strong><small>Reviewed ${formatDate(new Date(review.reviewedAt))}</small><p>${escapeHtml(review.feedback || "No additional feedback was provided.")}</p></div><a class="button" href="?task=portfolio">View portfolio</a>`;
+    const grade = review.status === "Approved" ? "Competent" : review.status === "Changes requested" ? "Not yet competent" : review.status;
+    return `<div class="learner-outcome-card"><span class="status">Assessment result · ${escapeHtml(grade)}</span><strong>${escapeHtml(grade)}</strong><small>Assessed ${formatDate(new Date(review.reviewedAt))}</small><p>${escapeHtml(review.feedback || "No additional feedback was provided.")}</p></div><a class="button" href="?task=portfolio">View portfolio</a>`;
   }
 
   function renderPortfolio(state) {
@@ -213,10 +214,10 @@
       <div class="learner-status-note"><strong>Status:</strong> ${escapeHtml(state.portfolio.status)}${state.portfolio.submittedAt ? ` · Submitted ${formatDate(new Date(state.portfolio.submittedAt))}` : ""}</div>
       ${state.portfolio.status === "Submitted"
         ? `<p>Your portfolio is waiting for facilitator review.</p>`
-        : state.portfolio.status === "Approved"
-          ? `<p>Your facilitator approved this portfolio. ${state.portfolio.review?.feedback ? escapeHtml(state.portfolio.review.feedback) : ""}</p>`
+        : state.portfolio.status === "Competent" || state.portfolio.status === "Approved"
+          ? `<p>Your assessment is graded Competent. ${state.portfolio.review?.feedback ? escapeHtml(state.portfolio.review.feedback) : ""}</p>`
         : availableEvidence.length
-          ? `${state.portfolio.status === "Changes requested" ? `<div class="learner-status-note"><strong>Changes requested:</strong> ${escapeHtml(state.portfolio.review?.feedback || "Review the facilitator feedback and submit again.")}</div>` : ""}<form id="portfolioForm"><fieldset class="learner-fieldset"><legend>Select evidence to include</legend>${availableEvidence.map((entry) => `<label class="learner-check-option"><input type="checkbox" name="evidence" value="${escapeHtml(entry.id)}" ${state.portfolio.evidenceIds.includes(entry.id) ? "checked" : ""}><span><strong>${escapeHtml(entry.title)}</strong><small>${escapeHtml(entry.category)} · ${escapeHtml(entry.fileName)}</small></span></label>`).join("")}</fieldset><button class="button" type="submit">${state.portfolio.status === "Changes requested" ? "Resubmit portfolio" : "Submit portfolio for review"}</button></form>`
+          ? `${state.portfolio.status === "Not yet competent" || state.portfolio.status === "Changes requested" ? `<div class="learner-status-note"><strong>Not yet competent:</strong> ${escapeHtml(state.portfolio.review?.feedback || "Review the facilitator feedback and submit again.")}</div>` : ""}<form id="portfolioForm"><fieldset class="learner-fieldset"><legend>Select evidence to include</legend>${availableEvidence.map((entry) => `<label class="learner-check-option"><input type="checkbox" name="evidence" value="${escapeHtml(entry.id)}" ${state.portfolio.evidenceIds.includes(entry.id) ? "checked" : ""}><span><strong>${escapeHtml(entry.title)}</strong><small>${escapeHtml(entry.category)} · ${escapeHtml(entry.fileName)}</small></span></label>`).join("")}</fieldset><button class="button" type="submit">${state.portfolio.status === "Not yet competent" || state.portfolio.status === "Changes requested" ? "Resubmit portfolio" : "Submit portfolio for review"}</button></form>`
           : `<div class="learner-empty-state"><h2>Add evidence before submitting</h2><p>Your portfolio needs at least one evidence item.</p><a class="button" href="?task=evidence">Add evidence</a></div>`}
     `;
   }
@@ -224,13 +225,17 @@
   function renderOutcomes(state) {
     const portfolioStatus = state.portfolio.status === "Submitted"
       ? "Awaiting facilitator review"
-      : state.portfolio.status === "Approved" || state.portfolio.status === "Changes requested"
+      : state.portfolio.status === "Approved"
+        ? "Competent"
+      : state.portfolio.status === "Changes requested"
+        ? "Not yet competent"
+      : state.portfolio.status === "Competent" || state.portfolio.status === "Not yet competent"
         ? state.portfolio.status
         : "Not submitted";
     return `
       <div class="learner-outcome-card"><span class="status">Portfolio</span><strong>${portfolioStatus}</strong><small>${state.portfolio.submittedAt ? `Submitted ${formatDate(new Date(state.portfolio.submittedAt))} · ${state.portfolio.evidenceIds.length} evidence item(s)` : "Submit your portfolio when your evidence is ready."}</small></div>
       <div class="learner-outcome-card"><span class="status">Evidence</span><strong>${state.evidence.length} item(s) saved</strong><small>Evidence stored in this browser is available for your portfolio.</small></div>
-      ${state.portfolio.review ? `<div class="learner-outcome-card"><span class="status">Facilitator feedback</span><strong>${escapeHtml(state.portfolio.review.status)}</strong><small>${escapeHtml(state.portfolio.review.feedback || "No additional feedback was provided.")}</small></div>` : ""}
+      ${state.portfolio.review ? `<div class="learner-outcome-card"><span class="status">Assessment feedback</span><strong>${escapeHtml(state.portfolio.review.status === "Approved" ? "Competent" : state.portfolio.review.status === "Changes requested" ? "Not yet competent" : state.portfolio.review.status)}</strong><small>${escapeHtml(state.portfolio.review.feedback || "No additional feedback was provided.")}</small></div>` : ""}
     `;
   }
 
@@ -370,7 +375,7 @@
         };
         saveState(state);
         render();
-        showSuccess("Portfolio submitted in this demo workspace and marked as awaiting assessor review.");
+        showSuccess("Portfolio submitted and marked as awaiting facilitator assessment.");
       } else if (form.id === "profileForm") {
         state.profile = Object.fromEntries(new FormData(form).entries());
         saveState(state);

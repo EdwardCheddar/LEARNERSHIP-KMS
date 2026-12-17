@@ -23,6 +23,12 @@
     return Number.isNaN(date.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
   }
 
+  function gradeLabel(status) {
+    if (status === "Approved") return "Competent";
+    if (status === "Changes requested") return "Not yet competent";
+    return status;
+  }
+
   function renderQueue() {
     const courseSubmissions = submissions.filter((submission) =>
       submission.learner.learnershipProgram?.trim().toLowerCase() === selectedCourse.trim().toLowerCase()
@@ -42,7 +48,7 @@
             <h2>${escapeHtml(learner.fullName || learner.email)}</h2>
             <small>${escapeHtml(learner.email)} · Submitted ${formatDate(portfolio.submittedAt)}</small>
           </div>
-          <span class="pill ${portfolio.status === "Submitted" ? "pending" : portfolio.status === "Approved" ? "approved" : "declined"}">${escapeHtml(portfolio.status)}</span>
+          <span class="pill ${portfolio.status === "Submitted" ? "pending" : portfolio.status === "Competent" || portfolio.status === "Approved" ? "approved" : "declined"}">${escapeHtml(gradeLabel(portfolio.status))}</span>
         </div>
         <h3>Submitted evidence (${evidence.length})</h3>
         ${evidence.length ? `<ul class="submission-evidence">${evidence.map((entry) => `
@@ -51,10 +57,10 @@
             <button class="text-action" type="button" data-download-evidence="${escapeHtml(entry.id)}">Download</button>
           </li>
         `).join("")}</ul>` : '<p class="empty">The submitted portfolio has no available evidence items.</p>'}
-        ${portfolio.review ? `<div class="learner-status-note"><strong>Reviewed ${formatDate(portfolio.review.reviewedAt)} · ${escapeHtml(portfolio.review.status)}</strong><p>${escapeHtml(portfolio.review.feedback || "No additional feedback.")}</p></div>` : ""}
+        ${portfolio.review ? `<div class="learner-status-note"><strong>Assessed ${formatDate(portfolio.review.reviewedAt)} · ${escapeHtml(gradeLabel(portfolio.review.status))}</strong><p>${escapeHtml(portfolio.review.feedback || "No additional feedback.")}</p></div>` : ""}
         ${portfolio.status === "Submitted" ? `
           <form class="submission-review-form" data-storage-key="${encodeURIComponent(storageKey)}">
-            <label>Decision<select name="status" required><option value="">Choose a decision</option><option value="Approved">Approve portfolio</option><option value="Changes requested">Request changes</option></select></label>
+            <label>Assessment grade<select name="status" required><option value="">Choose a grade</option><option value="Competent">Competent</option><option value="Not yet competent">Not yet competent</option></select></label>
             <label>Feedback<textarea name="feedback" rows="3" maxlength="1500" required placeholder="Tell the learner what is complete or what needs attention."></textarea></label>
             <button class="button" type="submit">Save review</button>
           </form>
@@ -147,7 +153,8 @@
       const formData = new FormData(form);
       const status = String(formData.get("status"));
       const feedback = String(formData.get("feedback")).trim();
-      if (!status || !feedback) throw new Error("Choose a decision and enter feedback.");
+      if (status !== "Competent" && status !== "Not yet competent") throw new Error("Choose Competent or Not yet competent.");
+      if (!feedback) throw new Error("Enter feedback for the learner.");
       state.portfolio.status = status;
       state.portfolio.review = {
         status,

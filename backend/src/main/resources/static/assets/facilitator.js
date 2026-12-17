@@ -22,7 +22,7 @@
     if (title.includes("support plan")) return "facilitator-support.html";
     if (title.includes("course material")) return "facilitator-course-materials.html";
     if (title.includes("progress")) return "learner-directory.html";
-    if (title.includes("feedback")) return "learner-tasks.html?task=feedback";
+    if (title.includes("feedback")) return "facilitator-submissions.html";
     if (title.includes("at-risk")) return "learner-directory.html";
     return "#tasks";
   }
