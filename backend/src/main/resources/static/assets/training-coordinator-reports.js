@@ -2,6 +2,12 @@
   const learnersUrl = "/api/approved-learners";
   const cohortsUrl = "/api/cohorts";
   const attendanceKey = "kmsFacilitatorAttendance";
+  const knownPrograms = [
+    "Software Development",
+    "Business Administration",
+    "Project Management",
+    "Data Analytics",
+  ];
   const error = document.getElementById("reportError");
   const rows = document.getElementById("reportRows");
   const programFilter = document.getElementById("reportProgramFilter");
@@ -127,9 +133,10 @@
   }
 
   function populateProgramFilter() {
-    const programs = [...new Set(learners
-      .map((learner) => String(learner.learnershipProgram || "").trim())
-      .filter(Boolean))]
+    const programs = [...new Set([
+      ...knownPrograms,
+      ...learners.map((learner) => String(learner.learnershipProgram || "").trim()).filter(Boolean),
+    ])]
       .sort((a, b) => a.localeCompare(b));
     programFilter.innerHTML = '<option value="all">All programs</option>'
       + programs.map((program) => `<option value="${escapeHtml(program)}">${escapeHtml(program)}</option>`).join("");
