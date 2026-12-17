@@ -59,8 +59,10 @@
               pattern="[0-9]{13}"
               minlength="13"
               maxlength="13"
+              aria-describedby="idNumberHint"
               required
             />
+            <small id="idNumberHint">Date of birth will be filled from a valid 13-digit ID number.</small>
           </div>
           <div class="field">
             <label for="phoneNumber">Phone number</label>
@@ -79,6 +81,7 @@
               name="dateOfBirth"
               type="date"
               autocomplete="bday"
+              readonly
               required
             />
           </div>
@@ -101,7 +104,9 @@
           </div>
           <div class="field">
             <label for="city">City</label>
-            <input id="city" name="city" autocomplete="address-level2" maxlength="100" required />
+            <select id="city" name="city" autocomplete="address-level2" required>
+              <option value="">Select a city</option>
+            </select>
           </div>
           <div class="field full document-requirements">
             <div class="eyebrow">Required documents</div>
@@ -190,6 +195,7 @@
         </form>
       </section>
     </main>
+    <script src="../assets/learner-cities.js"></script>
     <script src="../assets/registration.js"></script>
   </body>
 </html>

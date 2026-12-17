@@ -17,9 +17,19 @@
   }
 
   function renderCityFilter() {
-    const cities = [...new Set(approvedLearners
-      .map(learner => String(learner.city || "").trim())
-      .filter(Boolean))]
+    const knownCities = window.KMS_LEARNER_CITIES;
+    if (!Array.isArray(knownCities)) {
+      throw new Error("The learner city list could not be loaded.");
+    }
+    const citiesByNormalizedName = new Map(knownCities.map(city => [city.toLowerCase(), city]));
+    approvedLearners.forEach(learner => {
+      const city = String(learner.city || "").trim();
+      const normalizedCity = city.toLowerCase();
+      if (city && !citiesByNormalizedName.has(normalizedCity)) {
+        citiesByNormalizedName.set(normalizedCity, city);
+      }
+    });
+    const cities = [...citiesByNormalizedName.values()]
       .sort((left, right) => left.localeCompare(right));
     cityFilter.innerHTML = '<option value="all">All cities</option>'
       + cities.map(city => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`).join("");
@@ -33,7 +43,8 @@
   function renderLearners() {
     const selectedCity = cityFilter.value;
     const filtered = approvedLearners.filter(learner => {
-      return selectedCity === "all" || String(learner.city || "").trim() === selectedCity;
+      return selectedCity === "all"
+        || String(learner.city || "").trim().toLowerCase() === selectedCity.toLowerCase();
     });
 
     rows.innerHTML = filtered.length

@@ -2,6 +2,39 @@ const API_URL = "/api/learners";
 const registrationForm = document.getElementById("registrationForm");
 const formError = document.getElementById("formError");
 const formSuccess = document.getElementById("formSuccess");
+const idNumberInput = document.getElementById("idNumber");
+const dateOfBirthInput = document.getElementById("dateOfBirth");
+const citySelect = document.getElementById("city");
+
+function populateCityOptions() {
+  const cities = window.KMS_LEARNER_CITIES;
+  if (!Array.isArray(cities)) {
+    throw new Error("The learner city list could not be loaded.");
+  }
+  citySelect.innerHTML = '<option value="">Select a city</option>'
+    + cities.map(city => `<option value="${city}">${city}</option>`).join("");
+}
+
+function dateOfBirthFromIdNumber(idNumber) {
+  if (!/^\d{13}$/.test(idNumber)) return "";
+
+  const currentDate = new Date();
+  const currentYear = currentDate.getFullYear();
+  const shortYear = Number(idNumber.slice(0, 2));
+  let year = Math.floor(currentYear / 100) * 100 + shortYear;
+  const month = Number(idNumber.slice(2, 4));
+  const day = Number(idNumber.slice(4, 6));
+  let date = new Date(year, month - 1, day);
+  if (date > new Date(currentYear, currentDate.getMonth(), currentDate.getDate())) {
+    year -= 100;
+    date = new Date(year, month - 1, day);
+  }
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return "";
+  }
+
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
 
 function loadScript(source) {
   return new Promise((resolve, reject) => {
@@ -32,6 +65,11 @@ async function initializeSupabase() {
 }
 
 const supabaseReady = initializeSupabase();
+
+populateCityOptions();
+idNumberInput.addEventListener("input", () => {
+  dateOfBirthInput.value = dateOfBirthFromIdNumber(idNumberInput.value);
+});
 
 async function authenticatedFetch(input, init = {}) {
   await supabaseReady;
@@ -83,6 +121,14 @@ registrationForm.addEventListener("submit", async event => {
   event.preventDefault();
   formError.textContent = "";
   formSuccess.textContent = "";
+
+  const derivedDateOfBirth = dateOfBirthFromIdNumber(idNumberInput.value);
+  if (!derivedDateOfBirth) {
+    formError.textContent = "Enter a valid 13-digit South African ID number to derive the date of birth.";
+    idNumberInput.focus();
+    return;
+  }
+  dateOfBirthInput.value = derivedDateOfBirth;
 
   const formData = new FormData(registrationForm);
   const payload = Object.fromEntries(

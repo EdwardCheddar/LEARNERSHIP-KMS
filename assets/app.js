@@ -1,9 +1,19 @@
 const API_URL = "/api/learners";
+const learnerCitySelect = document.getElementById("city");
 let selectedLearnerId = null;
 let loadedLearners = new Map();
 let learnerFilter = "all";
 let learnerSearch = "";
 let programFilter = "all";
+
+if (learnerCitySelect) {
+  const cities = window.KMS_LEARNER_CITIES;
+  if (!Array.isArray(cities)) {
+    throw new Error("The learner city list could not be loaded.");
+  }
+  learnerCitySelect.innerHTML = '<option value="">Select a city</option>'
+    + cities.map(city => `<option value="${city}">${city}</option>`).join("");
+}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#039;", '"': "&quot;" })[character]);
