@@ -1,7 +1,6 @@
 const API_URL = "/api/learners";
 const registrationForm = document.getElementById("registrationForm");
 const formError = document.getElementById("formError");
-const formSuccess = document.getElementById("formSuccess");
 const idNumberInput = document.getElementById("idNumber");
 const dateOfBirthInput = document.getElementById("dateOfBirth");
 const citySelect = document.getElementById("city");
@@ -121,7 +120,6 @@ async function authenticateApplicant(email, password, registrationData) {
 registrationForm.addEventListener("submit", async event => {
   event.preventDefault();
   formError.textContent = "";
-  formSuccess.textContent = "";
 
   const derivedDateOfBirth = dateOfBirthFromIdNumber(idNumberInput.value);
   if (!derivedDateOfBirth) {
@@ -169,8 +167,6 @@ registrationForm.addEventListener("submit", async event => {
     if (attachedDocumentCount < selectedDocumentCount) {
       throw new Error("The application was saved, but one or more supporting documents were not attached. Please contact the coordinator.");
     }
-    registrationForm.reset();
-    formSuccess.textContent = "Application submitted successfully. Awaiting admin approval.";
   } catch (error) {
     formError.textContent = error instanceof Error ? error.message : "Could not submit learner application.";
   }
