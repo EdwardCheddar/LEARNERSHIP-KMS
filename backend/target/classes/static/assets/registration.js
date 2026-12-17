@@ -5,6 +5,7 @@ const formSuccess = document.getElementById("formSuccess");
 const idNumberInput = document.getElementById("idNumber");
 const dateOfBirthInput = document.getElementById("dateOfBirth");
 const citySelect = document.getElementById("city");
+const documentFieldNames = ["idDocument", "matricCertificate", "proofOfAddress"];
 
 function populateCityOptions() {
   const cities = window.KMS_LEARNER_CITIES;
@@ -133,14 +134,18 @@ registrationForm.addEventListener("submit", async event => {
   const formData = new FormData(registrationForm);
   const payload = Object.fromEntries(
     Array.from(formData.entries())
-      .filter(([name, value]) => name !== "accountPassword" && !(value instanceof File))
+      .filter(([name]) => name !== "accountPassword" && !documentFieldNames.includes(name))
   );
   payload.status = "Pending";
   const application = new FormData();
   application.append("application", new Blob([JSON.stringify(payload)], { type: "application/json" }));
-  for (const fieldName of ["idDocument", "matricCertificate", "proofOfAddress"]) {
+  let selectedDocumentCount = 0;
+  for (const fieldName of documentFieldNames) {
     const file = formData.get(fieldName);
-    if (file instanceof File && file.size > 0) application.append(fieldName, file);
+    if (file && typeof file.size === "number" && file.size > 0) {
+      application.append(fieldName, file, file.name);
+      selectedDocumentCount += 1;
+    }
   }
 
   try {
@@ -156,6 +161,13 @@ registrationForm.addEventListener("submit", async event => {
     if (!response.ok) {
       const responseBody = await response.json().catch(() => null);
       throw new Error(responseBody?.detail || "Could not submit learner application.");
+    }
+    const createdApplication = await response.json();
+    const attachedDocumentCount = Array.isArray(createdApplication.documents)
+      ? createdApplication.documents.length
+      : 0;
+    if (attachedDocumentCount < selectedDocumentCount) {
+      throw new Error("The application was saved, but one or more supporting documents were not attached. Please contact the coordinator.");
     }
     registrationForm.reset();
     formSuccess.textContent = "Application submitted successfully. Awaiting admin approval.";
