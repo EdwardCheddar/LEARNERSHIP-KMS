@@ -40,7 +40,6 @@
     },
     outcomes: {
       title: "Assessment outcomes",
-      description: "Track portfolio submission status and follow-up requirements.",
       render: renderOutcomes,
     },
     sessions: {
@@ -50,12 +49,10 @@
     },
     profile: {
       title: "Personal profile",
-      description: "Keep your learner contact and program details up to date.",
       render: renderProfile,
     },
     support: {
       title: "Learner support",
-      description: "Send a support request and review requests saved in this browser.",
       render: renderSupport,
     },
   };
