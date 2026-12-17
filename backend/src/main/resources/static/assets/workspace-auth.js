@@ -52,6 +52,7 @@
     "pages/assessor.html": "assessor",
   };
   const coordinatorSignInKey = "kmsCoordinatorSignedIn";
+  const facilitatorWorkspaceSessionKey = "kmsFacilitatorWorkspaceSignedIn";
   const backendOrigin = window.location.origin;
   const nativeFetch = window.fetch.bind(window);
   const currentPage = pageKey(window.location.pathname);
@@ -74,12 +75,17 @@
     return window.sessionStorage.getItem(coordinatorSignInKey) === "true";
   }
 
+  function hasFacilitatorWorkspaceSession() {
+    return window.sessionStorage.getItem(facilitatorWorkspaceSessionKey) === "true";
+  }
+
   async function signOutLocally() {
+    window.sessionStorage.removeItem(coordinatorSignInKey);
+    window.sessionStorage.removeItem(facilitatorWorkspaceSessionKey);
     if (supabaseClient) {
       const { error } = await supabaseClient.auth.signOut({ scope: "local" });
       if (error) throw error;
     }
-    window.sessionStorage.removeItem(coordinatorSignInKey);
   }
 
   function loadScript(source) {
@@ -214,14 +220,21 @@
   async function requireWorkspaceRole(page) {
     if (!protectedPages.has(page) && !pageRoles[page]) return;
 
-    const requiredRole = databaseRoles[workspaceGroup(page)];
+    const group = workspaceGroup(page);
+    const requiredRole = databaseRoles[group];
     if (requiredRole === "training_coordinator" && !hasCoordinatorSignIn()) {
       window.location.replace("training-coordinator-sign-in.html");
+      return;
+    }
+    if (group === "pages/facilitator.html" && !hasFacilitatorWorkspaceSession()) {
+      await signOutLocally();
+      window.location.replace(`../index.html?workspace=${encodeURIComponent(page)}`);
       return;
     }
 
     const role = await getProfileRole();
     if (!role || role !== requiredRole) {
+      if (group === "pages/facilitator.html") await signOutLocally();
       window.location.replace(`../index.html?workspace=${encodeURIComponent(page)}`);
       return;
     }
@@ -247,6 +260,37 @@
     }
   }
 
+  let facilitatorWorkspaceNavigation = false;
+  if (workspaceGroup(currentPage) === "pages/facilitator.html") {
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const link = target?.closest("a[href]");
+      if (!link) return;
+      const destination = pageKey(new URL(link.href, window.location.href).pathname);
+      facilitatorWorkspaceNavigation = workspaceGroup(destination) === "pages/facilitator.html";
+    }, true);
+
+    window.addEventListener("pagehide", () => {
+      if (!facilitatorWorkspaceNavigation) {
+        window.sessionStorage.removeItem(facilitatorWorkspaceSessionKey);
+      }
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      facilitatorWorkspaceNavigation = false;
+      if (!event.persisted || hasFacilitatorWorkspaceSession()) return;
+      void signOutLocally()
+        .catch((signOutError) => {
+          window.alert(signOutError instanceof Error
+            ? signOutError.message
+            : "Could not end the previous facilitator session.");
+        })
+        .finally(() => {
+          window.location.replace(`../index.html?workspace=${encodeURIComponent(currentPage)}`);
+        });
+    });
+  }
+
   void initializePageAuth();
 
   supabaseReady.then(async () => {
@@ -254,7 +298,8 @@
     const role = await getProfileRole();
     const requiredRole = databaseRoles[workspaceGroup(currentPage)];
     if (role === requiredRole
-      && (requiredRole !== "training_coordinator" || hasCoordinatorSignIn())) {
+      && (requiredRole !== "training_coordinator" || hasCoordinatorSignIn())
+      && (requiredRole !== "facilitator" || hasFacilitatorWorkspaceSession())) {
       document.documentElement.hidden = false;
     }
   }).catch(() => {});
@@ -270,6 +315,7 @@
   const note = document.getElementById("workspaceSignInNote");
   const closeButton = document.getElementById("closeWorkspaceSignIn");
   let pendingWorkspace = "";
+  let facilitatorSessionReset = Promise.resolve();
 
   const requestedWorkspace = new URLSearchParams(window.location.search).get("workspace");
   if (requestedWorkspace && protectedPages.has(requestedWorkspace)) {
@@ -302,6 +348,21 @@
 
     link.addEventListener("click", async (event) => {
       event.preventDefault();
+      if (workspaceGroup(workspace) === "pages/facilitator.html") {
+        openModal(workspace);
+        facilitatorSessionReset = (async () => {
+          await supabaseReady;
+          await signOutLocally();
+        })();
+        try {
+          await facilitatorSessionReset;
+        } catch (signOutError) {
+          error.textContent = signOutError instanceof Error
+            ? signOutError.message
+            : "Could not end the previous facilitator session.";
+        }
+        return;
+      }
       try {
         await supabaseReady;
         const role = await getProfileRole();
@@ -344,6 +405,9 @@
     submitButton.textContent = "Signing in...";
     try {
       await supabaseReady;
+      if (workspaceGroup(pendingWorkspace) === "pages/facilitator.html") {
+        await facilitatorSessionReset;
+      }
       const { error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
 
@@ -367,6 +431,9 @@
       if (workspaceRole === "pages/learner.html" && !(await isApprovedLearner())) {
         await supabaseClient.auth.signOut({ scope: "local" });
         throw new Error("Your application is pending approval. Use your registration email and password after approval.");
+      }
+      if (workspaceRole === "pages/facilitator.html") {
+        window.sessionStorage.setItem(facilitatorWorkspaceSessionKey, "true");
       }
       window.location.assign(new URL(pendingWorkspace, window.location.href));
     } catch (signInError) {

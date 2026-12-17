@@ -51,6 +51,8 @@
     "pages/moderator.html": "moderator",
     "pages/assessor.html": "assessor",
   };
+  const coordinatorSignInKey = "kmsCoordinatorSignedIn";
+  const facilitatorWorkspaceSessionKey = "kmsFacilitatorWorkspaceSignedIn";
   const backendOrigin = window.location.origin;
   const nativeFetch = window.fetch.bind(window);
   const currentPage = pageKey(window.location.pathname);
@@ -69,9 +71,21 @@
     return pageRoles[page] ?? page;
   }
 
+  function hasCoordinatorSignIn() {
+    return window.sessionStorage.getItem(coordinatorSignInKey) === "true";
+  }
+
+  function hasFacilitatorWorkspaceSession() {
+    return window.sessionStorage.getItem(facilitatorWorkspaceSessionKey) === "true";
+  }
+
   async function signOutLocally() {
-    if (!supabaseClient) return;
-    await supabaseClient.auth.signOut({ scope: "local" });
+    window.sessionStorage.removeItem(coordinatorSignInKey);
+    window.sessionStorage.removeItem(facilitatorWorkspaceSessionKey);
+    if (supabaseClient) {
+      const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    }
   }
 
   function loadScript(source) {
@@ -107,6 +121,22 @@
 
   const supabaseReady = loadSupabaseClient();
   window.kmsSupabaseReady = supabaseReady;
+
+  document.querySelectorAll("[data-sign-out]").forEach((link) => {
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      if (link.getAttribute("aria-disabled") === "true") return;
+      link.setAttribute("aria-disabled", "true");
+      try {
+        await supabaseReady;
+        await signOutLocally();
+        window.location.assign(link.href);
+      } catch (signOutError) {
+        link.removeAttribute("aria-disabled");
+        window.alert(signOutError instanceof Error ? signOutError.message : "Could not sign out.");
+      }
+    });
+  });
 
   window.kmsAuthenticatedFetch = async (input, init = {}) => {
     const requestUrl = input instanceof Request ? input.url : String(input);
@@ -165,8 +195,11 @@
       .from("user_profiles")
       .select("role")
       .eq("id", sessionData.session.user.id)
-      .single();
+      .maybeSingle();
     if (error) throw new Error(`Could not load account role: ${error.message}`);
+    if (!data) {
+      throw new Error("Your account profile is missing. Ask an administrator to restore it, then sign in again.");
+    }
     return data.role;
   }
 
@@ -187,9 +220,21 @@
   async function requireWorkspaceRole(page) {
     if (!protectedPages.has(page) && !pageRoles[page]) return;
 
+    const group = workspaceGroup(page);
+    const requiredRole = databaseRoles[group];
+    if (requiredRole === "training_coordinator" && !hasCoordinatorSignIn()) {
+      window.location.replace("training-coordinator-sign-in.html");
+      return;
+    }
+    if (group === "pages/facilitator.html" && !hasFacilitatorWorkspaceSession()) {
+      await signOutLocally();
+      window.location.replace(`../index.html?workspace=${encodeURIComponent(page)}`);
+      return;
+    }
+
     const role = await getProfileRole();
-    const requiredRole = databaseRoles[workspaceGroup(page)];
     if (!role || role !== requiredRole) {
+      if (group === "pages/facilitator.html") await signOutLocally();
       window.location.replace(`../index.html?workspace=${encodeURIComponent(page)}`);
       return;
     }
@@ -215,13 +260,46 @@
     }
   }
 
+  let facilitatorWorkspaceNavigation = false;
+  if (workspaceGroup(currentPage) === "pages/facilitator.html") {
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const link = target?.closest("a[href]");
+      if (!link) return;
+      const destination = pageKey(new URL(link.href, window.location.href).pathname);
+      facilitatorWorkspaceNavigation = workspaceGroup(destination) === "pages/facilitator.html";
+    }, true);
+
+    window.addEventListener("pagehide", () => {
+      if (!facilitatorWorkspaceNavigation) {
+        window.sessionStorage.removeItem(facilitatorWorkspaceSessionKey);
+      }
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      facilitatorWorkspaceNavigation = false;
+      if (!event.persisted || hasFacilitatorWorkspaceSession()) return;
+      void signOutLocally()
+        .catch((signOutError) => {
+          window.alert(signOutError instanceof Error
+            ? signOutError.message
+            : "Could not end the previous facilitator session.");
+        })
+        .finally(() => {
+          window.location.replace(`../index.html?workspace=${encodeURIComponent(currentPage)}`);
+        });
+    });
+  }
+
   void initializePageAuth();
 
   supabaseReady.then(async () => {
     if (!isProtectedPage) return;
     const role = await getProfileRole();
     const requiredRole = databaseRoles[workspaceGroup(currentPage)];
-    if (role === requiredRole) {
+    if (role === requiredRole
+      && (requiredRole !== "training_coordinator" || hasCoordinatorSignIn())
+      && (requiredRole !== "facilitator" || hasFacilitatorWorkspaceSession())) {
       document.documentElement.hidden = false;
     }
   }).catch(() => {});
@@ -237,6 +315,7 @@
   const note = document.getElementById("workspaceSignInNote");
   const closeButton = document.getElementById("closeWorkspaceSignIn");
   let pendingWorkspace = "";
+  let facilitatorSessionReset = Promise.resolve();
 
   const requestedWorkspace = new URLSearchParams(window.location.search).get("workspace");
   if (requestedWorkspace && protectedPages.has(requestedWorkspace)) {
@@ -269,6 +348,21 @@
 
     link.addEventListener("click", async (event) => {
       event.preventDefault();
+      if (workspaceGroup(workspace) === "pages/facilitator.html") {
+        openModal(workspace);
+        facilitatorSessionReset = (async () => {
+          await supabaseReady;
+          await signOutLocally();
+        })();
+        try {
+          await facilitatorSessionReset;
+        } catch (signOutError) {
+          error.textContent = signOutError instanceof Error
+            ? signOutError.message
+            : "Could not end the previous facilitator session.";
+        }
+        return;
+      }
       try {
         await supabaseReady;
         const role = await getProfileRole();
@@ -298,7 +392,7 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     error.textContent = "";
-    const email = emailInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
     const password = passwordInput.value;
 
     if (!email || !password.trim()) {
@@ -306,8 +400,14 @@
       return;
     }
 
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Signing in...";
     try {
       await supabaseReady;
+      if (workspaceGroup(pendingWorkspace) === "pages/facilitator.html") {
+        await facilitatorSessionReset;
+      }
       const { error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
 
@@ -319,19 +419,30 @@
 
       const role = await getProfileRole();
       const workspaceRole = workspaceGroup(pendingWorkspace);
-      if (!role || role !== databaseRoles[workspaceRole]) {
-        await supabaseClient.auth.signOut();
+      const requiredRole = databaseRoles[workspaceRole];
+      if (!requiredRole) {
+        await signOutLocally();
+        throw new Error("The selected workspace is not configured for sign in.");
+      }
+      if (!role || role !== requiredRole) {
+        await signOutLocally();
         throw new Error("This account does not have access to the selected workspace.");
       }
       if (workspaceRole === "pages/learner.html" && !(await isApprovedLearner())) {
         await supabaseClient.auth.signOut({ scope: "local" });
         throw new Error("Your application is pending approval. Use your registration email and password after approval.");
       }
+      if (workspaceRole === "pages/facilitator.html") {
+        window.sessionStorage.setItem(facilitatorWorkspaceSessionKey, "true");
+      }
       window.location.assign(new URL(pendingWorkspace, window.location.href));
     } catch (signInError) {
       error.textContent = signInError instanceof Error
         ? signInError.message
         : "Could not sign in to this workspace.";
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Continue to workspace";
     }
   });
 
