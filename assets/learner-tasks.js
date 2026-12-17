@@ -36,7 +36,6 @@
     },
     portfolio: {
       title: "Assessment portfolio",
-      description: "Select evidence items and submit them together for assessment review.",
       render: renderPortfolio,
     },
     outcomes: {
@@ -65,7 +64,8 @@
   const activeTask = taskDefinitions[requestedTask] ? requestedTask : "evidence";
   const task = taskDefinitions[activeTask];
   taskTitle.textContent = task.title;
-  taskDescription.textContent = task.description;
+  taskDescription.textContent = task.description || "";
+  taskDescription.hidden = !task.description;
 
   function defaultState() {
     return {
