@@ -182,6 +182,25 @@ class LearnerControllerTest {
         Learner learner = objectMapper.readValue(created, Learner.class);
         String documentId = learner.documents().get(0).id();
 
+        String directoryResponse = mockMvc.perform(get("/api/learners")
+                        .with(jwt().jwt(token -> token.subject("00000000-0000-0000-0000-000000000123"))))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        boolean documentListed = false;
+        for (com.fasterxml.jackson.databind.JsonNode listedLearner : objectMapper.readTree(directoryResponse)) {
+            if (listedLearner.path("id").asLong() == learner.id()) {
+                documentListed = listedLearner.path("documents").findValuesAsText("id").contains(documentId)
+                        && listedLearner.path("documents").path(0).path("type").asText().equals("ID document");
+                break;
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(
+                documentListed,
+                "The learner directory response should include the submitted document."
+        );
+
         mockMvc.perform(get("/api/learners/{learnerId}/documents/{documentId}", learner.id(), documentId)
                         .with(jwt().jwt(token -> token.subject("00000000-0000-0000-0000-000000000123"))))
                 .andExpect(status().isOk())

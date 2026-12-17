@@ -53,6 +53,7 @@ function showLearnerDetails(learner) {
         ? `<ul>${documents.map(document => `
             <li>
               <span>${escapeHtml(document.type)} · ${escapeHtml(document.fileName)}</span>
+              <button type="button" class="text-action" data-view-document="${encodeURIComponent(document.id)}" data-view-learner="${encodeURIComponent(learner.id)}" data-file-name="${escapeHtml(document.fileName)}">View document</button>
               <button type="button" class="text-action" data-download-learner="${encodeURIComponent(learner.id)}" data-download-document="${encodeURIComponent(document.id)}" data-file-name="${escapeHtml(document.fileName)}">Download document</button>
             </li>
           `).join("")}</ul>`
@@ -60,6 +61,21 @@ function showLearnerDetails(learner) {
     </div>
   `;
 }
+
+const documentPreview = document.getElementById("documentPreview");
+const documentPreviewFrame = document.getElementById("documentPreviewFrame");
+const documentPreviewTitle = document.getElementById("documentPreviewTitle");
+let documentPreviewUrl = null;
+
+function clearDocumentPreview() {
+  documentPreviewFrame.src = "about:blank";
+  if (documentPreviewUrl) {
+    URL.revokeObjectURL(documentPreviewUrl);
+    documentPreviewUrl = null;
+  }
+}
+
+documentPreview.addEventListener("close", clearDocumentPreview);
 
 async function loadLearners() {
   const rows = document.getElementById("learnerRows");
@@ -253,6 +269,32 @@ document.addEventListener("click", async event => {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
 
+  const viewButton = target.closest("[data-view-document]");
+  if (viewButton) {
+    try {
+      const learnerId = encodeURIComponent(decodeURIComponent(viewButton.dataset.viewLearner));
+      const documentId = encodeURIComponent(decodeURIComponent(viewButton.dataset.viewDocument));
+      const response = await window.kmsAuthenticatedFetch(`${API_URL}/${learnerId}/documents/${documentId}`);
+      if (!response.ok) throw new Error("Could not retrieve this learner document.");
+      const contentType = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
+      if (!["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"].includes(contentType)) {
+        throw new Error("This document type cannot be previewed. Download it to view.");
+      }
+      clearDocumentPreview();
+      documentPreviewUrl = URL.createObjectURL(await response.blob());
+      documentPreviewTitle.textContent = viewButton.dataset.fileName || "Learner document";
+      documentPreviewFrame.title = documentPreviewTitle.textContent;
+      documentPreviewFrame.src = documentPreviewUrl;
+      documentPreview.showModal();
+    } catch (previewError) {
+      document.getElementById("emptyState").textContent = previewError instanceof Error
+        ? previewError.message
+        : "Could not preview this learner document.";
+      document.getElementById("emptyState").hidden = false;
+    }
+    return;
+  }
+
   const downloadButton = target.closest("[data-download-document]");
   if (downloadButton) {
     try {
@@ -274,6 +316,12 @@ document.addEventListener("click", async event => {
         : "Could not download this learner document.";
       document.getElementById("emptyState").hidden = false;
     }
+    return;
+  }
+
+  const closePreviewButton = target.closest("[data-close-document-preview]");
+  if (closePreviewButton) {
+    documentPreview.close();
     return;
   }
 

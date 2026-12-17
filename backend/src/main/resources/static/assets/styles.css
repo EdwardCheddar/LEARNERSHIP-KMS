@@ -407,6 +407,11 @@ h1 { max-width:680px; margin:10px 0 16px; font-size:clamp(42px,6vw,74px); line-h
 .learner-empty-state p, .learner-task-content > p { color:var(--muted); font:13px/1.6 "Trebuchet MS",sans-serif; }
 .text-action { padding:8px 10px; border:1px solid var(--line); border-radius:8px; color:var(--teal-dark); background:#fff; cursor:pointer; font:700 11px "Trebuchet MS",sans-serif; }
 .text-action:hover { border-color:var(--teal); background:var(--teal-soft); }
+.document-preview { width:min(1000px, calc(100vw - 32px)); max-width:none; height:min(850px, calc(100vh - 32px)); max-height:none; padding:20px; border:1px solid var(--line); border-radius:16px; background:var(--panel); box-shadow:var(--shadow); }
+.document-preview::backdrop { background:rgba(23,35,44,.68); }
+.document-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; }
+.document-preview-heading h2 { overflow:hidden; margin:0; font-size:20px; font-weight:500; text-overflow:ellipsis; white-space:nowrap; }
+.document-preview iframe { width:100%; height:calc(100% - 48px); border:1px solid var(--line); border-radius:8px; background:#fff; }
 .learner-task-content .empty { padding:8px 0; }
 
 @media (max-width:760px) {
