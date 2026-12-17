@@ -36,6 +36,7 @@
     },
     portfolio: {
       title: "Assessment portfolio",
+      description: "Select your workplace evidence and submit it to the facilitator for assessment.",
       render: renderPortfolio,
     },
     outcomes: {
@@ -374,8 +375,7 @@
           review: null,
         };
         saveState(state);
-        render();
-        showSuccess("Portfolio submitted and marked as awaiting facilitator assessment.");
+        window.location.href = "learner-portfolio-confirmation.html";
       } else if (form.id === "profileForm") {
         state.profile = Object.fromEntries(new FormData(form).entries());
         saveState(state);

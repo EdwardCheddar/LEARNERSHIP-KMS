@@ -2,6 +2,7 @@
   const protectedPages = new Set([
     "pages/learner.html",
     "pages/learner-tasks.html",
+    "pages/learner-portfolio-confirmation.html",
     "pages/facilitator.html",
     "pages/facilitator-attendance.html",
     "pages/facilitator-support.html",
@@ -34,6 +35,7 @@
   };
   const pageRoles = {
     "pages/learner-tasks.html": "pages/learner.html",
+    "pages/learner-portfolio-confirmation.html": "pages/learner.html",
     "pages/facilitator-attendance.html": "pages/facilitator.html",
     "pages/facilitator-support.html": "pages/facilitator.html",
     "pages/facilitator-submissions.html": "pages/facilitator.html",
