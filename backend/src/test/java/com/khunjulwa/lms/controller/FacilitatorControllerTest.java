@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.hasSize;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +53,7 @@ class FacilitatorControllerTest {
                 .andExpect(jsonPath("$.assignedCourses.length()").value(2))
                 .andExpect(jsonPath("$.assignedCourses[0]").value("Data Analytics"))
                 .andExpect(jsonPath("$.tasks[1].description").value("Data Analytics, Project Management · 09:00"))
+                .andExpect(jsonPath("$.tasks[?(@.title == 'Schedule learner check-ins')]", hasSize(0)))
                 .andExpect(jsonPath("$.id").value(2));
 
         mockMvc.perform(get("/api/facilitators"))

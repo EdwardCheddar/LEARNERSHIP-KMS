@@ -19,7 +19,6 @@
 
     if (title.includes("submission")) return "facilitator-submissions.html";
     if (title.includes("attendance")) return "facilitator-attendance.html";
-    if (title.includes("check-in")) return "learner-tasks.html?task=sessions";
     if (title.includes("support plan")) return "facilitator-support.html";
     if (title.includes("course material")) return "facilitator-course-materials.html";
     if (title.includes("progress")) return "learner-directory.html";
@@ -31,7 +30,8 @@
   function renderTaskList(tasks) {
     if (!taskList) return;
 
-    taskList.innerHTML = tasks.map((task) => `
+    const visibleTasks = tasks.filter((task) => task.title !== "Schedule learner check-ins");
+    taskList.innerHTML = visibleTasks.map((task) => `
       <li class="task">
         <div>
           <strong>${escapeHtml(task.title)}</strong>

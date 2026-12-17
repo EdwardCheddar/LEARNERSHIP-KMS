@@ -38,7 +38,6 @@ public class FacilitatorController {
     private static final List<FacilitatorTask> DEFAULT_TASKS = List.of(
             task("Review learner submissions", "Review submitted portfolios", "Review queue", "Assess evidence and assignments", "Open"),
             task("Record today's attendance", "Software Development · 09:00", "Take attendance", "Confirm learner presence and absences", "Open"),
-            task("Schedule learner check-ins", "4 check-ins this week", "Open calendar", "Plan follow-up meetings", "Open"),
             task("Manage learner support plans", "Review support requests and record follow-ups", "Open support plans", "Document barriers and interventions", "In progress"),
             task("Upload course materials", "Share learning resources for learners to download", "Manage materials", "Publish learning packs and notes", "Open"),
             task("Track learner progress", "Compare activity completion and performance", "View progress", "Monitor milestones and attendance", "Open"),

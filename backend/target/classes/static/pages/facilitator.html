@@ -13,7 +13,7 @@
     <main class="shell">
       <header class="topbar">
         <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
-        <a class="back" href="../index.html">← All workspaces</a>
+        <a class="back" href="../index.html" data-sign-out>Sign out</a>
       </header>
       <section class="dashboard-head">
         <div>
@@ -22,16 +22,6 @@
           <p>Support learners, record sessions and keep progress visible.</p>
         </div>
       </section>
-      <div class="metric-grid">
-        <div class="metric">
-          <strong id="activeLearnerMetric">—</strong><span>Active learners</span>
-        </div>
-        <div class="metric"><strong id="reviewsDueMetric">—</strong><span>Reviews due</span></div>
-        <div class="metric">
-          <strong id="attendanceRateMetric">—</strong><span>Attendance rate</span>
-        </div>
-      </div>
-      <p class="form-error" id="facilitatorMetricsError" role="alert"></p>
       <section class="content-panel" id="facilitatorCoursesPanel" hidden>
         <h2>My assigned courses</h2>
         <ul class="facilitator-course-list" id="facilitatorCourseList"></ul>

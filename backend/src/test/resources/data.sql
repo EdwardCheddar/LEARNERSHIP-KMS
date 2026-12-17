@@ -21,7 +21,6 @@ insert into facilitator_tasks (id, facilitator_id, title, description, action, m
 values
     (1, 1, 'Review learner submissions', 'Review submitted portfolios', 'Review queue', 'Assess evidence and assignments', 'Open'),
     (2, 1, 'Record today''s attendance', 'Software Development · 09:00', 'Take attendance', 'Confirm learner presence and absences', 'Open'),
-    (3, 1, 'Schedule learner check-ins', '4 check-ins this week', 'Open calendar', 'Plan follow-up meetings', 'Open'),
     (4, 1, 'Manage learner support plans', 'Review support requests and record follow-ups', 'Open support plans', 'Document barriers and interventions', 'In progress'),
     (5, 1, 'Upload course materials', 'Share learning resources for learners to download', 'Manage materials', 'Publish learning packs and notes', 'Open'),
     (6, 1, 'Track learner progress', 'Compare activity completion and performance', 'View progress', 'Monitor milestones and attendance', 'Open'),

@@ -11,7 +11,7 @@
     <main class="shell">
       <header class="topbar">
         <div class="brand">KMS <span>/</span> LEARNERSHIPS</div>
-        <a class="back" href="../index.html">← All workspaces</a>
+        <a class="back" href="../index.html" data-sign-out>Sign out</a>
       </header>
 
       <section class="dashboard-head">
@@ -213,6 +213,14 @@
           Select a learner from the queue to view their full application.
         </div>
       </section>
+
+      <dialog id="documentPreview" class="document-preview" aria-labelledby="documentPreviewTitle">
+        <div class="document-preview-heading">
+          <h2 id="documentPreviewTitle">Learner document</h2>
+          <button type="button" class="text-action" data-close-document-preview>Close preview</button>
+        </div>
+        <iframe id="documentPreviewFrame" title="Learner document preview" src="about:blank"></iframe>
+      </dialog>
     </main>
 
     <script src="../assets/app.js"></script>

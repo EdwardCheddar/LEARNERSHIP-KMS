@@ -53,6 +53,7 @@ function showLearnerDetails(learner) {
         ? `<ul>${documents.map(document => `
             <li>
               <span>${escapeHtml(document.type)} · ${escapeHtml(document.fileName)}</span>
+              <button type="button" class="text-action" data-view-document="${encodeURIComponent(document.id)}" data-view-learner="${encodeURIComponent(learner.id)}" data-file-name="${escapeHtml(document.fileName)}">View document</button>
               <button type="button" class="text-action" data-download-learner="${encodeURIComponent(learner.id)}" data-download-document="${encodeURIComponent(document.id)}" data-file-name="${escapeHtml(document.fileName)}">Download document</button>
             </li>
           `).join("")}</ul>`
@@ -60,6 +61,21 @@ function showLearnerDetails(learner) {
     </div>
   `;
 }
+
+const documentPreview = document.getElementById("documentPreview");
+const documentPreviewFrame = document.getElementById("documentPreviewFrame");
+const documentPreviewTitle = document.getElementById("documentPreviewTitle");
+let documentPreviewUrl = null;
+
+function clearDocumentPreview() {
+  documentPreviewFrame.src = "about:blank";
+  if (documentPreviewUrl) {
+    URL.revokeObjectURL(documentPreviewUrl);
+    documentPreviewUrl = null;
+  }
+}
+
+documentPreview.addEventListener("close", clearDocumentPreview);
 
 async function loadLearners() {
   const rows = document.getElementById("learnerRows");
@@ -117,6 +133,21 @@ function setAddLearnerFormOpen(isOpen) {
   formPanel.hidden = !isOpen;
   toggleButton.setAttribute("aria-expanded", String(isOpen));
   toggleButton.textContent = isOpen ? "- Close learner form" : "+ Add learner";
+}
+
+async function responseErrorMessage(response, fallback) {
+  try {
+    const body = await response.json();
+    return body.detail || body.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function showActionError(message) {
+  const emptyState = document.getElementById("emptyState");
+  emptyState.textContent = message;
+  emptyState.hidden = false;
 }
 
 function renderLearnerRows(learners) {
@@ -190,34 +221,81 @@ async function submitLearner(event) {
   } catch (requestError) { error.textContent = requestError.message; }
 }
 
-async function deleteLearner(id) {
+async function deleteLearner(id, button) {
   if (!confirm("Remove this learner from the directory?")) return;
-  const response = await window.kmsAuthenticatedFetch(`${API_URL}/${id}`, { method: "DELETE" });
-  if (response.ok) loadLearners();
+  button.disabled = true;
+  try {
+    const response = await window.kmsAuthenticatedFetch(`${API_URL}/${id}`, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(await responseErrorMessage(response, "Could not delete this learner."));
+    }
+    await loadLearners();
+  } catch (error) {
+    showActionError(error instanceof Error ? error.message : "Could not delete this learner.");
+  } finally {
+    if (button.isConnected) button.disabled = false;
+  }
 }
 
-async function updateStatus(id, status) {
-  const response = await window.kmsAuthenticatedFetch(`${API_URL}/${id}/status`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status })
-  });
+async function updateStatus(id, status, button) {
+  button.disabled = true;
+  try {
+    const response = await window.kmsAuthenticatedFetch(`${API_URL}/${id}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
 
-  if (!response.ok) {
-    document.getElementById("emptyState").textContent = "Could not update this learner status. Confirm your access and try again.";
-    document.getElementById("emptyState").hidden = false;
-    return;
+    if (!response.ok) {
+      throw new Error(await responseErrorMessage(
+        response,
+        `Could not ${status.toLowerCase()} this learner. Confirm your access and try again.`
+      ));
+    }
+
+    selectedLearnerId = Number(id);
+    await loadLearners();
+    setDetailsVisibility(false);
+  } catch (error) {
+    showActionError(error instanceof Error
+      ? error.message
+      : `Could not ${status.toLowerCase()} this learner.`);
+  } finally {
+    if (button.isConnected) button.disabled = false;
   }
-
-  const updatedLearner = await response.json();
-  loadedLearners.set(Number(id), updatedLearner);
-  selectedLearnerId = Number(id);
-  await loadLearners();
-  setDetailsVisibility(false);
 }
 
 document.addEventListener("click", async event => {
-  const downloadButton = event.target.closest("[data-download-document]");
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+
+  const viewButton = target.closest("[data-view-document]");
+  if (viewButton) {
+    try {
+      const learnerId = encodeURIComponent(decodeURIComponent(viewButton.dataset.viewLearner));
+      const documentId = encodeURIComponent(decodeURIComponent(viewButton.dataset.viewDocument));
+      const response = await window.kmsAuthenticatedFetch(`${API_URL}/${learnerId}/documents/${documentId}`);
+      if (!response.ok) throw new Error("Could not retrieve this learner document.");
+      const contentType = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
+      if (!["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"].includes(contentType)) {
+        throw new Error("This document type cannot be previewed. Download it to view.");
+      }
+      clearDocumentPreview();
+      documentPreviewUrl = URL.createObjectURL(await response.blob());
+      documentPreviewTitle.textContent = viewButton.dataset.fileName || "Learner document";
+      documentPreviewFrame.title = documentPreviewTitle.textContent;
+      documentPreviewFrame.src = documentPreviewUrl;
+      documentPreview.showModal();
+    } catch (previewError) {
+      document.getElementById("emptyState").textContent = previewError instanceof Error
+        ? previewError.message
+        : "Could not preview this learner document.";
+      document.getElementById("emptyState").hidden = false;
+    }
+    return;
+  }
+
+  const downloadButton = target.closest("[data-download-document]");
   if (downloadButton) {
     try {
       const learnerId = encodeURIComponent(decodeURIComponent(downloadButton.dataset.downloadLearner));
@@ -241,7 +319,13 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  const filterButton = event.target.closest("[data-filter]");
+  const closePreviewButton = target.closest("[data-close-document-preview]");
+  if (closePreviewButton) {
+    documentPreview.close();
+    return;
+  }
+
+  const filterButton = target.closest("[data-filter]");
   if (filterButton) {
     learnerFilter = filterButton.dataset.filter;
     document.querySelectorAll("[data-filter]").forEach(button => {
@@ -253,7 +337,20 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  const row = event.target.closest(".learner-row");
+  const deleteButton = target.closest(".delete");
+  if (deleteButton) return deleteLearner(deleteButton.dataset.id, deleteButton);
+
+  const approveButton = target.closest(".approve");
+  if (approveButton && !approveButton.disabled) {
+    return updateStatus(approveButton.dataset.id, approveButton.dataset.status, approveButton);
+  }
+
+  const declineButton = target.closest(".decline");
+  if (declineButton && !declineButton.disabled) {
+    return updateStatus(declineButton.dataset.id, declineButton.dataset.status, declineButton);
+  }
+
+  const row = target.closest(".learner-row");
   if (row) {
     const learnerId = row.dataset.id;
     selectedLearnerId = Number(learnerId);
@@ -274,20 +371,6 @@ document.addEventListener("click", async event => {
     }
   }
 
-  const button = event.target.closest(".delete");
-  if (button) return deleteLearner(button.dataset.id);
-
-  const approveButton = event.target.closest(".approve");
-  if (approveButton && !approveButton.disabled) {
-    event.stopPropagation();
-    return updateStatus(approveButton.dataset.id, approveButton.dataset.status);
-  }
-
-  const declineButton = event.target.closest(".decline");
-  if (declineButton && !declineButton.disabled) {
-    event.stopPropagation();
-    return updateStatus(declineButton.dataset.id, declineButton.dataset.status);
-  }
 });
 document.getElementById("addLearnerButton")?.addEventListener("click", () => {
   const formPanel = document.getElementById("learnerFormPanel");
